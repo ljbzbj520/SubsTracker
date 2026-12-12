@@ -13,6 +13,7 @@ import {
   getDynamicRates,
   calculateMonthlyExpense,
   calculateYearlyExpense,
+  calculateRecurringCost,
   getRecentPayments,
   getUpcomingRenewals,
   getExpenseByType,
@@ -92,7 +93,7 @@ async function handleDashboardStats(env, config) {
     let schedulerStatus = null;
     let schedulerStatusHistory = [];
     try {
-      const recent = await schedulerLogsRepo.getRecent(env, 10);
+      const recent = await schedulerLogsRepo.getRecent(env, 30);
       schedulerStatusHistory = recent.map(normalizeSchedulerEntry).filter(Boolean);
       if (schedulerStatusHistory.length > 0) {
         schedulerStatus = schedulerStatusHistory[0];
@@ -104,6 +105,7 @@ async function handleDashboardStats(env, config) {
     const rates = await getDynamicRates(env);
     const monthlyExpense = calculateMonthlyExpense(subscriptions, timezone, rates);
     const yearlyExpense = calculateYearlyExpense(subscriptions, timezone, rates);
+    const recurringCost = calculateRecurringCost(subscriptions, rates);
     const recentPayments = getRecentPayments(subscriptions, timezone);
     const upcomingRenewals = getUpcomingRenewals(subscriptions, timezone);
     const expenseByType = getExpenseByType(subscriptions, timezone, rates);
@@ -125,6 +127,7 @@ async function handleDashboardStats(env, config) {
         data: {
           monthlyExpense,
           yearlyExpense,
+          recurringCost,
           activeSubscriptions: {
             active: activeSubscriptions.length,
             total: subscriptions.length,

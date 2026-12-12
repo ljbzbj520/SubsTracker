@@ -683,14 +683,45 @@
     html.dark .toast.info { background-color: #2563eb; }
     html.dark .toast.warning { background-color: #d97706; }
 
-    /* 模态框动画 */
+    /* 模态框动画与移动端适配 */
     #subscriptionModal { transition: opacity 0.2s ease; opacity: 0; }
     #subscriptionModal:not(.hidden) { opacity: 1; }
     #subscriptionModal > div { transition: transform 0.2s ease; transform: scale(0.95); }
     #subscriptionModal:not(.hidden) > div { transform: scale(1); }
+    @media (max-width: 767px) {
+      .m-modal-panel {
+        margin: 0.75rem !important;
+        max-height: calc(100vh - 1.5rem);
+        display: flex;
+        flex-direction: column;
+        border-radius: 1rem !important;
+        overflow: hidden;
+      }
+      .m-modal-header {
+        flex-shrink: 0;
+        padding: 0.875rem 1rem !important;
+      }
+      .m-modal-form {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 1rem 1rem 0 1rem !important;
+      }
+      .m-modal-footer {
+        position: sticky;
+        bottom: 0;
+        margin: 1rem -1rem 0 -1rem;
+        padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        z-index: 20;
+      }
+      html.dark .m-modal-footer {
+        background: rgba(31, 41, 55, 0.96);
+      }
+    }
   </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-100 min-h-screen has-bottom-nav">
   <div id="toast-container"></div>
 
   <nav class="bg-white shadow-md relative z-50">
@@ -852,17 +883,17 @@
   </div>
 
   <div id="subscriptionModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-gray-600 bg-opacity-50">
-    <div class="relative w-auto max-w-2xl mx-4 md:mx-auto my-12 bg-white rounded-lg shadow-xl">
-      <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
+    <div class="m-modal-panel relative w-auto max-w-2xl mx-3 md:mx-auto my-3 md:my-10 bg-white rounded-2xl md:rounded-lg shadow-xl">
+      <div class="m-modal-header bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-2xl md:rounded-t-lg">
         <div class="flex items-center justify-between">
-          <h3 id="modalTitle" class="text-lg font-medium text-gray-900">添加新订阅</h3>
-          <button id="closeModal" class="text-gray-400 hover:text-gray-600">
+          <h3 id="modalTitle" class="text-base md:text-lg font-medium text-gray-900">添加新订阅</h3>
+          <button id="closeModal" class="text-gray-400 hover:text-gray-600 p-1">
             <i class="fas fa-times text-xl"></i>
           </button>
         </div>
       </div>
       
-      <form id="subscriptionForm" class="p-6 space-y-5">
+      <form id="subscriptionForm" class="m-modal-form p-6 space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label for="name" class="block text-sm font-medium text-gray-700 mb-1">订阅名称 *</label>
@@ -1031,11 +1062,11 @@
         </div>
 
         <!-- 提醒规则编辑器（多条规则）。隐藏的 reminderUnit/reminderValue 仅作为后端兜底字段保留。 -->
-        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-          <div class="flex items-center justify-between mb-3">
+        <div class="bg-gray-50 rounded-lg p-3.5 md:p-4 border border-gray-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <label class="block text-sm font-semibold text-gray-700">
               <i class="fas fa-bell text-indigo-500 mr-1"></i> 提醒规则
-              <span class="text-xs font-normal text-gray-500 ml-2">（支持多条规则；新订阅默认 7/3/1 天 + 当天）</span>
+              <span class="hidden sm:inline text-xs font-normal text-gray-500 ml-2">（支持多条规则；新订阅默认 7/3/1 天 + 当天）</span>
             </label>
             <div class="flex items-center space-x-2">
               <button type="button" id="reminderRulesPresetBtn"
@@ -1092,13 +1123,13 @@
         
         <input type="hidden" id="subscriptionId">
 
-        <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+        <div class="m-modal-footer flex justify-end space-x-3 pt-4 border-t border-gray-200">
           <button type="button" id="cancelBtn" 
-            class="px-5 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 bg-white transition-colors">
+            class="px-5 py-2 border border-gray-300 rounded-lg md:rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 bg-white transition-colors">
             取消
           </button>
           <button type="submit" 
-            class="btn-primary text-white px-6 py-2 rounded-md text-sm font-medium shadow-md hover:shadow-lg transform active:scale-95 transition-all">
+            class="btn-primary text-white px-6 py-2 rounded-lg md:rounded-md text-sm font-medium shadow-md hover:shadow-lg transform active:scale-95 transition-all">
             <i class="fas fa-save mr-2"></i>保存
           </button>
         </div>
@@ -2603,10 +2634,10 @@ const lunarBiz = {
 
         // 构建 Modal HTML
         const modalHtml = 
-            '<div id="renewFormModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" onclick="closeRenewFormModal(event)">' +
-            '    <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white" onclick="event.stopPropagation()">' +
-            '        <div class="flex justify-between items-center pb-3 border-b">' +
-            '            <h3 class="text-xl font-semibold text-gray-900">' +
+            '<div id="renewFormModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 px-3 py-6 md:py-16" onclick="closeRenewFormModal(event)">' +
+            '    <div class="relative mx-auto p-4 md:p-5 border w-full max-w-md shadow-xl rounded-2xl md:rounded-lg bg-white" onclick="event.stopPropagation()">' +
+            '        <div class="flex justify-between items-center pb-3 border-b gap-2">' +
+            '            <h3 class="text-base md:text-xl font-semibold text-gray-900 truncate">' +
             '                <i class="fas fa-sync-alt mr-2"></i>手动续订 - ' + escapeHtml(subscription.name) +
             '            </h3>' +
             '            <button type="button" onclick="closeRenewFormModal()" class="text-gray-400 hover:text-gray-500">' +
@@ -2901,10 +2932,10 @@ const lunarBiz = {
         }
 
         const modalHtml = `
-            <div id="paymentHistoryModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" onclick="closePaymentHistoryModal(event)">
-                <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white" onclick="event.stopPropagation()">
-                    <div class="flex justify-between items-center pb-3 border-b">
-                        <h3 class="text-xl font-semibold text-gray-900">
+            <div id="paymentHistoryModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 px-3 py-6 md:py-16" onclick="closePaymentHistoryModal(event)">
+                <div class="relative mx-auto p-4 md:p-5 border w-full max-w-2xl shadow-xl rounded-2xl md:rounded-lg bg-white" onclick="event.stopPropagation()">
+                    <div class="flex justify-between items-center pb-3 border-b gap-2">
+                        <h3 class="text-base md:text-xl font-semibold text-gray-900 truncate">
                             <i class="fas fa-history mr-2"></i>${escapeHtml(subscription.name)} - 支付历史
                         </h3>
                         <button type="button" onclick="closePaymentHistoryModal()" class="text-gray-400 hover:text-gray-500">
@@ -3031,10 +3062,10 @@ const lunarBiz = {
         const paymentCurrency = payment.currency || subscription.currency || 'CNY';
 
         const modalHtml = `
-            <div id="editPaymentModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" onclick="closeEditPaymentModal(event)">
-                <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white" onclick="event.stopPropagation()">
-                    <div class="flex justify-between items-center pb-3 border-b">
-                        <h3 class="text-xl font-semibold text-gray-900">
+            <div id="editPaymentModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 px-3 py-6 md:py-16" onclick="closeEditPaymentModal(event)">
+                <div class="relative mx-auto p-4 md:p-5 border w-full max-w-md shadow-xl rounded-2xl md:rounded-lg bg-white" onclick="event.stopPropagation()">
+                    <div class="flex justify-between items-center pb-3 border-b gap-2">
+                        <h3 class="text-base md:text-xl font-semibold text-gray-900">
                             <i class="fas fa-edit mr-2"></i>编辑支付记录
                         </h3>
                         <button type="button" onclick="closeEditPaymentModal()" class="text-gray-400 hover:text-gray-500">
@@ -4615,5 +4646,12 @@ const lunarBiz = {
       }
     }).catch(()=>{});
   </script>
+
+  <nav class="mobile-bottom-nav" aria-label="底部快捷导航">
+    <a href="/admin/dashboard"><i class="fas fa-chart-line"></i><span>仪表盘</span></a>
+    <a href="/admin" class="active" aria-current="page"><i class="fas fa-list"></i><span>订阅</span></a>
+    <a href="/admin/notify-logs"><i class="fas fa-history"></i><span>历史</span></a>
+    <a href="/admin/config"><i class="fas fa-cog"></i><span>配置</span></a>
+  </nav>
 </body>
 </html>

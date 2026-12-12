@@ -74,9 +74,21 @@
     /* 暗黑模式骨架屏 */
     html.dark .loading-skeleton { background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%); }
     @keyframes loading{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .stat-card-highlight{border:1px solid rgba(99,102,241,0.22);background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%)}
+    html.dark .stat-card-highlight{border-color:rgba(129,140,248,0.35);background:linear-gradient(135deg,#1f2937 0%,#262742 100%)}
+    .stat-card-value{font-variant-numeric:tabular-nums}
+    @media (max-width: 767px) {
+      .stat-card{padding:0.95rem 0.9rem;border-radius:14px}
+      .stat-card-header{font-size:0.75rem;margin-bottom:0.3rem}
+      .stat-card-value{font-size:1.35rem;line-height:1.25}
+      .stat-card-subtitle{font-size:0.72rem;line-height:1.35}
+      .stat-card-trend{font-size:0.72rem;margin-top:0.35rem;padding:0.15rem 0.45rem}
+      .list-item{padding:0.75rem 0.25rem}
+      .list-item-amount{font-size:0.95rem}
+    }
   </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-100 min-h-screen has-bottom-nav">
   <nav class="bg-white shadow-md relative z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between h-16">
@@ -136,101 +148,105 @@
     </div>
   </nav>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="mb-6">
-      <h2 class="text-2xl font-bold text-gray-800">📊 仪表盘</h2>
-      <p class="text-sm text-gray-500 mt-1">订阅费用和活动概览（统计金额已折合为 CNY）</p>
-    </div>
-
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <i class="fas fa-history text-indigo-500"></i>
-          <h3 class="text-lg font-medium text-gray-900">自动提醒任务状态</h3>
-        </div>
-        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">Cron 可观测性</span>
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8">
+    <div class="flex items-center justify-between mb-4 md:mb-6">
+      <div>
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800">📊 仪表盘</h2>
+        <p class="hidden md:block text-sm text-gray-500 mt-1">订阅费用和活动概览（统计金额已折合为 CNY）</p>
       </div>
-      <div class="p-6" id="schedulerStatus">
-        <div class="loading-skeleton"></div>
-      </div>
-    </div>
-
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-medium text-gray-900"><i class="fas fa-chart-pie text-indigo-500 mr-2"></i>数据概览</h2>
-      <button id="refreshBtn" onclick="manualRefresh()" class="text-sm text-indigo-600 hover:text-indigo-800 px-3 py-1 rounded hover:bg-indigo-50 transition">
+      <button id="refreshBtn" onclick="manualRefresh()" class="text-xs md:text-sm text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg bg-indigo-50 md:bg-transparent hover:bg-indigo-50 transition font-medium">
         <i class="fas fa-sync-alt mr-1"></i>刷新
       </button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6" id="statsGrid">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-5 md:mb-6" id="statsGrid">
+      <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <i class="fas fa-calendar-check text-blue-500"></i>
-          <h3 class="text-lg font-medium text-gray-900">最近支付</h3>
-        </div>
-        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">过去7天</span>
-      </div>
-      <div class="p-6" id="recentPayments">
-        <div class="loading-skeleton"></div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-clock text-yellow-500"></i>
-          <h3 class="text-lg font-medium text-gray-900">即将续费</h3>
+          <h3 class="text-base md:text-lg font-medium text-gray-900">即将续费</h3>
         </div>
-        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">未来7天</span>
+        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">未来7天</span>
       </div>
-      <div class="p-6" id="upcomingRenewals">
+      <div class="p-4 md:p-6" id="upcomingRenewals">
         <div class="loading-skeleton"></div>
       </div>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <i class="fas fa-stream text-indigo-500"></i>
-          <h3 class="text-lg font-medium text-gray-900">自动提醒任务历史（最近10次）</h3>
+          <i class="fas fa-calendar-check text-blue-500"></i>
+          <h3 class="text-base md:text-lg font-medium text-gray-900">最近支付</h3>
         </div>
+        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">过去7天</span>
       </div>
-      <div class="p-6" id="schedulerStatusHistory">
+      <div class="p-4 md:p-6" id="recentPayments">
         <div class="loading-skeleton"></div>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-5 md:mb-6">
+      <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
             <i class="fas fa-chart-bar text-purple-500"></i>
-            <h3 class="text-lg font-medium text-gray-900">按类型支出排行</h3>
+            <h3 class="text-base md:text-lg font-medium text-gray-900">按类型支出排行</h3>
           </div>
-          <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
+          <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
         </div>
-        <div class="p-6" id="expenseByType">
+        <div class="p-4 md:p-6" id="expenseByType">
           <div class="loading-skeleton"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+      <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
             <i class="fas fa-folder text-green-500"></i>
-            <h3 class="text-lg font-medium text-gray-900">按分类支出统计</h3>
+            <h3 class="text-base md:text-lg font-medium text-gray-900">按分类支出统计</h3>
           </div>
-          <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
+          <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
         </div>
-        <div class="p-6" id="expenseByCategory">
+        <div class="p-4 md:p-6" id="expenseByCategory">
           <div class="loading-skeleton"></div>
         </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-history text-indigo-500"></i>
+          <h3 class="text-base md:text-lg font-medium text-gray-900">自动提醒任务状态</h3>
+        </div>
+        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">Cron 可观测性</span>
+      </div>
+      <div class="p-4 md:p-6" id="schedulerStatus">
+        <div class="loading-skeleton"></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-stream text-indigo-500"></i>
+          <h3 class="text-base md:text-lg font-medium text-gray-900">自动提醒任务历史</h3>
+          <span id="schedulerHistoryCount" class="text-xs text-gray-500"></span>
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none">
+          <input type="checkbox" id="hideSkippedLogs" checked class="form-checkbox h-3.5 w-3.5 text-indigo-600 rounded">
+          <span>隐藏跳过</span>
+        </label>
+      </div>
+      <div class="p-4 md:p-6" id="schedulerStatusHistory">
+        <div class="loading-skeleton"></div>
       </div>
     </div>
   </div>
@@ -339,6 +355,64 @@
       }
     }
 
+    let latestSchedulerHistory = [];
+    let latestDisplayTz = undefined;
+
+    function renderSchedulerHistory() {
+      const schedulerHistoryEl = document.getElementById('schedulerStatusHistory');
+      const countEl = document.getElementById('schedulerHistoryCount');
+      const hideCheckbox = document.getElementById('hideSkippedLogs');
+      if (!schedulerHistoryEl) return;
+
+      const hideSkipped = hideCheckbox ? hideCheckbox.checked : true;
+      const total = latestSchedulerHistory.length;
+      if (total === 0) {
+        if (countEl) countEl.textContent = '';
+        schedulerHistoryEl.innerHTML = '<div class="text-sm text-gray-500">暂无历史记录</div>';
+        return;
+      }
+
+      const skippedCount = latestSchedulerHistory.filter(item => item && item.status === 'skipped').length;
+      const visible = hideSkipped
+        ? latestSchedulerHistory.filter(item => item && item.status !== 'skipped')
+        : latestSchedulerHistory;
+
+      if (countEl) {
+        countEl.textContent = hideSkipped && skippedCount > 0
+          ? `（显示 ${visible.length} 条，已隐藏 ${skippedCount} 条跳过）`
+          : `（最近 ${Math.min(visible.length, 30)} 次）`;
+      }
+
+      if (visible.length === 0) {
+        schedulerHistoryEl.innerHTML =
+          '<div class="text-sm text-gray-500 flex flex-wrap items-center justify-between gap-2">' +
+            `<span>最近 ${total} 次调度均为非通知时段跳过（正常）。</span>` +
+            '<button type="button" onclick="var c=document.getElementById(\'hideSkippedLogs\');if(c){c.checked=false;renderSchedulerHistory();}" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">查看全部记录</button>' +
+          '</div>';
+        return;
+      }
+
+      schedulerHistoryEl.innerHTML = visible.slice(0, 15).map(item => {
+        const itemTz = item.timezone || latestDisplayTz;
+        const when = formatDateTime(item.lastRunAt || item.startedAt || item.finishedAt, itemTz);
+        const isSent = item.sent === true || Number(item.sentCount) > 0;
+        const statusHtml = isSent
+          ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">已发送</span>'
+          : item.status === 'error'
+            ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">失败</span>'
+            : item.status === 'skipped'
+              ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-700">已跳过</span>'
+              : '<span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">未发送</span>';
+        const reason = escapeHtml(item.reason || '-');
+        return `<div class="py-2 border-b border-gray-100 last:border-b-0 text-sm"><div class="flex items-center flex-wrap gap-2 font-medium text-gray-800"><span>${escapeHtml(when)}</span>${statusHtml}</div><div class="text-xs text-gray-500 mt-1">${reason}</div></div>`;
+      }).join('');
+    }
+
+    const hideSkippedEl = document.getElementById('hideSkippedLogs');
+    if (hideSkippedEl) {
+      hideSkippedEl.addEventListener('change', renderSchedulerHistory);
+    }
+
     async function loadDashboardData(){
       try {
         const r = await apiFetch('/api/dashboard/stats');
@@ -347,6 +421,7 @@
 
         const data = d.data;
         const displayTz = data.timezone || undefined;
+        latestDisplayTz = displayTz;
 
         const schedulerStatusEl = document.getElementById('schedulerStatus');
         if (schedulerStatusEl) {
@@ -398,47 +473,33 @@
           }
         }
 
-        const schedulerHistory = Array.isArray(data.schedulerStatusHistory) ? data.schedulerStatusHistory : [];
-        const schedulerHistoryEl = document.getElementById('schedulerStatusHistory');
-        if (schedulerHistoryEl) {
-          if (schedulerHistory.length === 0) {
-            schedulerHistoryEl.innerHTML = '<div class="text-sm text-gray-500">暂无历史记录</div>';
-          } else {
-            schedulerHistoryEl.innerHTML = schedulerHistory.slice(0, 10).map(item => {
-              const itemTz = item.timezone || displayTz;
-              const when = formatDateTime(item.lastRunAt || item.startedAt || item.finishedAt, itemTz);
-              const isSent = item.sent === true || Number(item.sentCount) > 0;
-              const statusHtml = isSent
-                ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">已发送</span>'
-                : item.status === 'error'
-                  ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">失败</span>'
-                  : item.status === 'skipped'
-                    ? '<span class="px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-700">已跳过</span>'
-                    : '<span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">未发送</span>';
-              const reason = escapeHtml(item.reason || '-');
-              return `<div class="py-2 border-b border-gray-100 last:border-b-0 text-sm"><div class="flex items-center flex-wrap gap-2 font-medium text-gray-800"><span>${escapeHtml(when)}</span>${statusHtml}</div><div class="text-xs text-gray-500 mt-1">${reason}</div></div>`;
-            }).join('');
-          }
-        }
+        latestSchedulerHistory = Array.isArray(data.schedulerStatusHistory) ? data.schedulerStatusHistory : [];
+        renderSchedulerHistory();
 
+        const recurring = data.recurringCost || { monthlyEquivalent: 0, yearlyEquivalent: 0, countedCount: 0 };
         const trendDir = ['up', 'down', 'flat'].includes(data.monthlyExpense.trendDirection)
           ? data.monthlyExpense.trendDirection
           : 'flat';
         const trendIcon = trendDir === 'up' ? 'up' : trendDir === 'down' ? 'down' : 'right';
         document.getElementById('statsGrid').innerHTML=`
+          <div class="stat-card stat-card-highlight">
+            <div class="stat-card-header">摊销月均 (CNY)</div>
+            <div class="stat-card-value text-indigo-600">¥${(Number(recurring.monthlyEquivalent) || 0).toFixed(2)}</div>
+            <div class="stat-card-subtitle">折合年均 ¥${(Number(recurring.yearlyEquivalent) || 0).toFixed(2)} · 计入 ${Number(recurring.countedCount) || 0} 项</div>
+          </div>
           <div class="stat-card">
-            <div class="stat-card-header">月度支出 (CNY)</div>
+            <div class="stat-card-header">本月实付 (CNY)</div>
             <div class="stat-card-value">¥${(Number(data.monthlyExpense.amount) || 0).toFixed(2)}</div>
-            <div class="stat-card-subtitle">本月折合支出（较上月）</div>
+            <div class="stat-card-subtitle">较上月实付</div>
             <div class="stat-card-trend ${trendDir}">
               <i class="fas fa-arrow-${trendIcon}"></i>
               ${Number(data.monthlyExpense.trend) || 0}%
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-card-header">年度支出 (CNY)</div>
+            <div class="stat-card-header">年度实付 (CNY)</div>
             <div class="stat-card-value">¥${(Number(data.yearlyExpense.amount) || 0).toFixed(2)}</div>
-            <div class="stat-card-subtitle">月均支出: ¥${(Number(data.yearlyExpense.monthlyAverage) || 0).toFixed(2)}</div>
+            <div class="stat-card-subtitle">年内月均: ¥${(Number(data.yearlyExpense.monthlyAverage) || 0).toFixed(2)}</div>
           </div>
           <div class="stat-card">
             <div class="stat-card-header">活跃订阅</div>
@@ -625,5 +686,12 @@
       syncMobileMenuState();
     }
   </script>
+
+  <nav class="mobile-bottom-nav" aria-label="底部快捷导航">
+    <a href="/admin/dashboard" class="active" aria-current="page"><i class="fas fa-chart-line"></i><span>仪表盘</span></a>
+    <a href="/admin"><i class="fas fa-list"></i><span>订阅</span></a>
+    <a href="/admin/notify-logs"><i class="fas fa-history"></i><span>历史</span></a>
+    <a href="/admin/config"><i class="fas fa-cog"></i><span>配置</span></a>
+  </nav>
 </body>
 </html>

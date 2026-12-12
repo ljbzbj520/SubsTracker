@@ -144,6 +144,47 @@ describe('GET /api/dashboard/stats (#210)', () => {
     expect(body.data.upcomingRenewals).toHaveLength(1);
     expect(body.data.upcomingRenewals[0].daysUntilRenewal).toBe(0);
   });
+
+  it('recurringCost 正确按周期与汇率折算活跃订阅的月均与年均成本（排除停用）', async () => {
+    const cookie = await loginCookie();
+
+    await subRepo.save(env, {
+      id: 'sub-month',
+      name: '月付服务',
+      isActive: true,
+      expiryDate: '2026-12-20T00:00:00.000Z',
+      periodValue: 1,
+      periodUnit: 'month',
+      amount: 30,
+      currency: 'CNY'
+    });
+    await subRepo.save(env, {
+      id: 'sub-year',
+      name: '年付服务',
+      isActive: true,
+      expiryDate: '2027-06-01T00:00:00.000Z',
+      periodValue: 1,
+      periodUnit: 'year',
+      amount: 120,
+      currency: 'CNY'
+    });
+    await subRepo.save(env, {
+      id: 'sub-disabled',
+      name: '已停用服务',
+      isActive: false,
+      expiryDate: '2026-12-20T00:00:00.000Z',
+      periodValue: 1,
+      periodUnit: 'month',
+      amount: 999,
+      currency: 'CNY'
+    });
+
+    const res = await app.request('/api/dashboard/stats', { headers: { Cookie: cookie } }, env);
+    const body = await res.json();
+    expect(body.data.recurringCost.countedCount).toBe(2);
+    expect(body.data.recurringCost.monthlyEquivalent).toBeCloseTo(40, 2);
+    expect(body.data.recurringCost.yearlyEquivalent).toBeCloseTo(480, 2);
+  });
 });
 
 describe('dashboardPage.html 模板回归检查', () => {

@@ -141,6 +141,70 @@
         color: #f3f4f6;
     }
   }
+
+  /* === 全站移动端底部 Tab 导航栏 (< 768px) === */
+  .mobile-bottom-nav {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    body.has-bottom-nav {
+      padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    }
+    .mobile-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .mobile-bottom-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .mobile-bottom-nav a i {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .mobile-bottom-nav a.active {
+      color: #4f46e5;
+      font-weight: 600;
+    }
+    html.dark .mobile-bottom-nav {
+      background: rgba(31, 41, 55, 0.94) !important;
+      border-top-color: #374151;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.38);
+    }
+    html.dark .mobile-bottom-nav a {
+      color: #9ca3af;
+    }
+    html.dark .mobile-bottom-nav a.active {
+      color: #818cf8;
+    }
+    /* 配置页悬浮保存条避让底部 Tab 栏 */
+    #floatingSaveBar {
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+    }
+  }
 </style>
 <script>
   (function() {

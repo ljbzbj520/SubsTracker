@@ -258,12 +258,55 @@ function getExpenseByCategory(subscriptions, timezone, rates) {
     .sort((a, b) => b.amount - a.amount);
 }
 
+function calculateRecurringCost(subscriptions, rates) {
+  let monthlyEquivalent = 0;
+  let yearlyEquivalent = 0;
+  let countedCount = 0;
+
+  (Array.isArray(subscriptions) ? subscriptions : []).forEach(sub => {
+    if (!sub || sub.isActive === false) return;
+    const amount = Number(sub.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+
+    const amountCNY = convertToCNY(amount, sub.currency, rates);
+    if (!Number.isFinite(amountCNY) || amountCNY <= 0) return;
+
+    const rawPeriodVal = Number(sub.periodValue);
+    const periodVal = Number.isFinite(rawPeriodVal) && rawPeriodVal > 0 ? rawPeriodVal : 1;
+    const unit = String(sub.periodUnit || 'month').toLowerCase();
+
+    let monthly = 0;
+    let yearly = 0;
+    if (unit === 'day') {
+      yearly = amountCNY * (365 / periodVal);
+      monthly = yearly / 12;
+    } else if (unit === 'year') {
+      yearly = amountCNY / periodVal;
+      monthly = yearly / 12;
+    } else {
+      monthly = amountCNY / periodVal;
+      yearly = monthly * 12;
+    }
+
+    monthlyEquivalent += monthly;
+    yearlyEquivalent += yearly;
+    countedCount += 1;
+  });
+
+  return {
+    monthlyEquivalent,
+    yearlyEquivalent,
+    countedCount
+  };
+}
+
 export {
   FALLBACK_RATES,
   getDynamicRates,
   convertToCNY,
   calculateMonthlyExpense,
   calculateYearlyExpense,
+  calculateRecurringCost,
   getRecentPayments,
   getUpcomingRenewals,
   getExpenseByType,
