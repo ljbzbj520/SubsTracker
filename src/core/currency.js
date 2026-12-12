@@ -6,14 +6,14 @@ const CATEGORY_SEPARATOR_REGEX = /[\/，,\s]+/;
 // 当汇率接口不可用或缺少特定币种（如 ECB 未收录的 TWD）时使用
 const FALLBACK_RATES = {
   'CNY': 1,
-  'USD': 0.1389,
-  'HKD': 1.087,
-  'TWD': 4.545,
-  'JPY': 21.28,
-  'EUR': 0.1282,
-  'GBP': 0.1099,
-  'KRW': 192.31,
-  'TRY': 5.0
+  'USD': 0.15,
+  'HKD': 1.18,
+  'TWD': 4.55,
+  'JPY': 24.0,
+  'EUR': 0.138,
+  'GBP': 0.115,
+  'KRW': 200,
+  'TRY': 7.6
 };
 
 async function getDynamicRates(env) {

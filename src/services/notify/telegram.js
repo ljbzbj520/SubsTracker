@@ -2,10 +2,33 @@
 /**
  * Telegram 通知渠道
  *
- * 接口：MarkdownV2 + 失败时降级纯文本兜底。
- * 关键修复（#81）：订阅名含 `_*` 等特殊字符时不再炸。
+ * 接口：HTML（转义 <>& 并将标题与 **粗体** 渲染为 <b>）+ 失败时降级纯文本兜底。
+ * 既避免订阅名含 _*[]() 等特殊字符报错，也彻底消除 MarkdownV2 整段转义导致 ** 原样显示的问题。
  */
-import { escapeMarkdownV2, ok, fail, errorMessage, fetchWithTimeout, redactSecrets } from './channel.js';
+import { escapeMarkdownV2, stripMarkdown, ok, fail, errorMessage, fetchWithTimeout, redactSecrets } from './channel.js';
+
+/**
+ * Telegram HTML 实体转义。
+ * @param {string} [text]
+ * @returns {string}
+ */
+function escapeTelegramHtml(text = '') {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * 将标题与正文转为 Telegram HTML：转义 <>&，并把 **粗体** 渲染为 <b>...</b>。
+ * @param {string} title
+ * @param {string} content
+ * @returns {string}
+ */
+function formatTelegramHtml(title, content) {
+  const bodyHtml = escapeTelegramHtml(content || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  return title ? `<b>${escapeTelegramHtml(title)}</b>\n\n${bodyHtml}` : bodyHtml;
+}
 
 /**
  * 安全解析 Telegram HTTP 响应（兼容非 JSON 错误页与最小测试桩）。
@@ -79,28 +102,27 @@ export const telegramChannel = {
     const url = `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`;
     const titleStr = payload.title ? String(payload.title) : '';
     const contentStr = String(payload.content || '');
-    const fullText = titleStr ? `${titleStr}\n\n${contentStr}` : contentStr;
-    // 标题与正文分别做 MarkdownV2 转义，保留标题加粗语法 *title*
-    const escaped = titleStr
-      ? `*${escapeMarkdownV2(titleStr)}*\n\n${escapeMarkdownV2(contentStr)}`
-      : escapeMarkdownV2(contentStr);
+    const htmlText = formatTelegramHtml(titleStr, contentStr);
+    const plainFallback = titleStr
+      ? `${titleStr}\n\n${stripMarkdown(contentStr)}`
+      : stripMarkdown(contentStr);
 
     try {
       const r = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSendBody(config, escaped, 'MarkdownV2'))
+        body: JSON.stringify(buildSendBody(config, htmlText, 'HTML'))
       });
       const result = await readJsonSafe(r);
 
       if (r.ok && result && result.ok) return ok('telegram', result);
 
-      // 兜底：MarkdownV2 仍解析失败时降级纯文本
+      // 兜底：HTML 解析失败时降级纯文本
       if (result && result.description && /parse entities/i.test(result.description)) {
         const r2 = await fetchWithTimeout(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildSendBody(config, fullText))
+          body: JSON.stringify(buildSendBody(config, plainFallback))
         });
         const result2 = await readJsonSafe(r2);
         return r2.ok && result2 && result2.ok

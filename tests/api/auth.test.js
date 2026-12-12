@@ -47,6 +47,7 @@ describe('POST /api/login', () => {
     expect(body.success).toBe(true);
     expect(res.headers.get('Set-Cookie') || '').toMatch(/token=/);
     expect(res.headers.get('Set-Cookie') || '').toMatch(/HttpOnly/i);
+    expect(res.headers.get('Set-Cookie') || '').toMatch(/Max-Age=2592000/);
   });
 
   it('错误密码 → success=false', async () => {
@@ -120,12 +121,15 @@ describe('JWT 单元', () => {
     expect(await verifyJWT(token, 'other')).toBeNull();
   });
 
-  it('过期 token 验证失败', async () => {
+  it('30 天内有效，超过 30 天过期 token 验证失败', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     const token = await generateJWT('admin', 'sec');
-    // 推进超过 24h
-    vi.setSystemTime(new Date('2026-01-03T00:00:00Z'));
+    // 29 天内仍有效
+    vi.setSystemTime(new Date('2026-01-30T00:00:00Z'));
+    expect(await verifyJWT(token, 'sec')).toBeTruthy();
+    // 推进超过 30 天
+    vi.setSystemTime(new Date('2026-02-01T00:00:00Z'));
     expect(await verifyJWT(token, 'sec')).toBeNull();
   });
 
@@ -164,7 +168,7 @@ describe('受保护路由鉴权', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
     const token = await generateJWT('admin', 'test-secret-key');
-    vi.setSystemTime(new Date('2026-01-03T00:00:00Z'));
+    vi.setSystemTime(new Date('2026-02-01T00:00:00Z'));
     const res = await app.request(
       '/api/config',
       { headers: { Cookie: 'token=' + token } },

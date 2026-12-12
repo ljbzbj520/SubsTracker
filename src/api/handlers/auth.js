@@ -1,4 +1,4 @@
-import { generateJWT, verifyJWT, constantTimeEqual } from '../../core/auth.js';
+import { SESSION_TTL_SECONDS, generateJWT, verifyJWT, constantTimeEqual } from '../../core/auth.js';
 import { getConfig } from '../../data/config.js';
 import { getCookieValue, parseJsonObject } from '../utils.js';
 
@@ -14,7 +14,7 @@ function getClientIp(request) {
 }
 
 function buildAuthCookie(token) {
-  return 'token=' + token + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=86400';
+  return 'token=' + token + '; HttpOnly; Secure; Path=/; SameSite=Strict; Max-Age=' + SESSION_TTL_SECONDS;
 }
 
 async function checkRateLimit(env, ip) {

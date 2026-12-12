@@ -69,9 +69,11 @@ function base64ToUtf8(input) {
   return new TextDecoder().decode(bytes);
 }
 
+const SESSION_TTL_SECONDS = 30 * 86400; // 30 天
+
 async function generateJWT(username, secret) {
   const header = { alg: 'HS256', typ: 'JWT' };
-  const payload = { username, exp: Math.floor(Date.now() / 1000) + 86400 };
+  const payload = { username, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS };
 
   const base64Header = utf8ToBase64Url(JSON.stringify(header));
   const base64Payload = utf8ToBase64Url(JSON.stringify(payload));
@@ -113,4 +115,4 @@ async function verifyJWT(token, secret) {
   }
 }
 
-export { generateJWT, verifyJWT, constantTimeEqual };
+export { SESSION_TTL_SECONDS, generateJWT, verifyJWT, constantTimeEqual };

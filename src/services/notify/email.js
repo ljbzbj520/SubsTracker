@@ -33,7 +33,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 <div class="container">
   <div class="header"><h1>📅 ${safe(title)}</h1></div>
   <div class="content">
-    <div class="highlight">${safe(stripMarkdown(content)).replace(/\n/g, '<br>')}</div>
+    <div class="highlight">${safe(content).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</div>
     <p style="color:#666;line-height:1.6;">此邮件由订阅管理系统自动发送，请及时处理相关订阅事务。</p>
   </div>
   <div class="footer"><p>订阅管理系统 | 发送时间: ${safe(ts)}</p></div>

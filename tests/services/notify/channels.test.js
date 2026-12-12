@@ -65,7 +65,7 @@ describe('telegramChannel', () => {
     expect(telegramChannel.validateConfig({ TG_BOT_TOKEN: 'x', TG_CHAT_ID: 'y' }).ok).toBe(true);
   });
 
-  it('send 含下划线名称会做 MarkdownV2 转义', async () => {
+  it('send 使用 HTML 模式转义 <>& 并将 **粗体** 渲染为 <b>', async () => {
     const captured = vi.fn();
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
       captured(url, init);
@@ -73,23 +73,25 @@ describe('telegramChannel', () => {
     });
 
     const r = await telegramChannel.send(
-      { title: 'Adobe_Premiere_Pro', content: '到期了!(明天)' },
+      { title: 'Adobe_Premiere_Pro <2026>', content: '**订阅名称**：Test & Demo!(明天)' },
       { TG_BOT_TOKEN: 'BOT', TG_CHAT_ID: 'CHAT' }
     );
     expect(r.success).toBe(true);
 
     const [, init] = captured.mock.calls[0];
     const body = JSON.parse(init.body);
-    expect(body.parse_mode).toBe('MarkdownV2');
-    expect(body.text).toContain('Adobe\\_Premiere\\_Pro');
-    expect(body.text).toContain('\\(明天\\)');
-    expect(body.text).toContain('\\!');
+    expect(body.parse_mode).toBe('HTML');
+    expect(body.text).toContain('<b>Adobe_Premiere_Pro &lt;2026&gt;</b>');
+    expect(body.text).toContain('<b>订阅名称</b>：Test &amp; Demo!(明天)');
+    expect(body.text).not.toContain('**');
   });
 
-  it('MarkdownV2 失败时降级纯文本兜底', async () => {
+  it('HTML 解析失败时降级纯文本兜底且去除 **', async () => {
     let call = 0;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    const bodies = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
       call++;
+      bodies.push(JSON.parse(init.body));
       if (call === 1) {
         return jsonResponse({ ok: false, description: "can't parse entities: invalid" });
       }
@@ -97,11 +99,13 @@ describe('telegramChannel', () => {
     });
 
     const r = await telegramChannel.send(
-      { title: 'X', content: 'Y' },
+      { title: 'X', content: '**重点**内容' },
       { TG_BOT_TOKEN: 'BOT', TG_CHAT_ID: 'CHAT' }
     );
     expect(r.success).toBe(true);
     expect(call).toBe(2);
+    expect(bodies[1].parse_mode).toBeUndefined();
+    expect(bodies[1].text).toBe('X\n\n重点内容');
   });
 
   it('Telegram API 拒绝 → 返回失败', async () => {
@@ -709,5 +713,21 @@ describe('渠道边界加固与脱敏回归测试', () => {
     const logs = await query(env, { subId: 'redact-sub' });
     expect(logs).toHaveLength(1);
     expect(JSON.stringify(logs)).not.toContain(token);
+  });
+
+  it('emailChannel HTML 将 **粗体** 渲染为 <strong> 并转义危险标签', async () => {
+    const captured = vi.fn();
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      captured(JSON.parse(init.body));
+      return jsonResponse({ id: 'email_1' });
+    });
+    const r = await emailChannel.send(
+      { title: '续费提醒', content: '**订阅名称**：A & <script>x</script>\n下一行' },
+      { RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.com', EMAIL_TO: 'c@d.com' }
+    );
+    expect(r.success).toBe(true);
+    const body = captured.mock.calls[0][0];
+    expect(body.html).toContain('<strong>订阅名称</strong>：A &amp; &lt;script&gt;x&lt;/script&gt;<br>下一行');
+    expect(body.text).toBe('订阅名称：A & <script>x</script>\n下一行');
   });
 });
