@@ -683,41 +683,389 @@
     html.dark .toast.info { background-color: #2563eb; }
     html.dark .toast.warning { background-color: #d97706; }
 
-    /* 模态框动画与移动端适配 */
-    #subscriptionModal { transition: opacity 0.2s ease; opacity: 0; }
-    #subscriptionModal:not(.hidden) { opacity: 1; }
-    #subscriptionModal > div { transition: transform 0.2s ease; transform: scale(0.95); }
-    #subscriptionModal:not(.hidden) > div { transform: scale(1); }
+    /* 模态框动画与现代分组卡片适配 */
+    #subscriptionModal {
+      transition: opacity 0.2s ease;
+      opacity: 0;
+      padding: 0.75rem;
+    }
+    #subscriptionModal:not(.hidden) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+    }
+    #subscriptionModal > .sub-modal-panel {
+      transition: transform 0.2s ease;
+      transform: translateY(10px) scale(0.98);
+      width: 100%;
+      max-width: 42rem;
+      max-height: calc(100% - 0.5rem);
+      display: flex;
+      flex-direction: column;
+      background: #f3f4f6;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    }
+    #subscriptionModal:not(.hidden) > .sub-modal-panel {
+      transform: translateY(0) scale(1);
+    }
+    .sub-modal-header {
+      flex-shrink: 0;
+      background: #ffffff;
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .sub-modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .sub-modal-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .sub-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #f3f4f6;
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .sub-modal-close:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .sub-modal-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .sub-modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .sub-form-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 0.95rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .sub-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #4f46e5;
+      margin-bottom: 0.75rem;
+    }
+    .sub-card-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sub-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 0.35rem;
+    }
+    .sub-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #111827;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .sub-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+    .sub-money-group {
+      display: flex;
+      align-items: stretch;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .sub-money-group:focus-within {
+      background: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+    .sub-money-currency {
+      width: 6.4rem;
+      flex-shrink: 0;
+      padding: 0.55rem 0.45rem 0.55rem 0.65rem;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      background: transparent;
+      border: none;
+      border-right: 1px solid #e5e7eb;
+    }
+    .sub-money-currency:focus { outline: none; }
+    .sub-money-amount {
+      flex: 1;
+      min-width: 0;
+      padding: 0.55rem 0.75rem;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #111827;
+      background: transparent;
+      border: none;
+    }
+    .sub-money-amount:focus { outline: none; }
+    .sub-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .sub-preset-chip {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .sub-preset-chip:hover, .sub-preset-chip:active {
+      background: #eef2ff;
+      color: #4338ca;
+      border-color: #c7d2fe;
+    }
+    .sub-pill-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+    }
+    .sub-pill-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      font-size: 12px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .sub-pill-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #4f46e5;
+      margin: 0;
+    }
+    .sub-pill-check input[type="checkbox"]:disabled + span {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+    .sub-calc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sub-calc-btn:hover { background: #e0e7ff; }
+    /* 现代开关卡片 */
+    .sub-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .sub-switch-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 11px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sub-switch-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .sub-toggle-input {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #d1d5db;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .sub-toggle-input::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .sub-toggle-input:checked {
+      background: #4f46e5;
+    }
+    .sub-toggle-input:checked::after {
+      transform: translateX(16px);
+    }
+    .sub-modal-footer {
+      flex-shrink: 0;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem;
+    }
     @media (max-width: 767px) {
-      .m-modal-panel {
-        margin: 0.75rem !important;
-        max-height: calc(100vh - 1.5rem);
-        display: flex;
-        flex-direction: column;
-        border-radius: 1rem !important;
-        overflow: hidden;
+      #subscriptionModal {
+        padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
       }
-      .m-modal-header {
-        flex-shrink: 0;
-        padding: 0.875rem 1rem !important;
+      #subscriptionModal > .sub-modal-panel {
+        max-height: 100%;
+        border-radius: 1.15rem;
       }
-      .m-modal-form {
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 1rem 1rem 0 1rem !important;
+      .sub-modal-body {
+        padding: 0.65rem;
+        gap: 0.65rem;
       }
-      .m-modal-footer {
-        position: sticky;
-        bottom: 0;
-        margin: 1rem -1rem 0 -1rem;
-        padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(8px);
-        z-index: 20;
+      .sub-form-card {
+        padding: 0.85rem;
       }
-      html.dark .m-modal-footer {
-        background: rgba(31, 41, 55, 0.96);
+      .sub-modal-footer {
+        padding: 0.65rem 0.85rem;
       }
+      .sub-modal-footer #cancelBtn {
+        flex: 1;
+      }
+      .sub-modal-footer button[type="submit"] {
+        flex: 2;
+      }
+    }
+    @media (min-width: 768px) {
+      .sub-modal-body {
+        padding: 1.1rem;
+        gap: 0.9rem;
+      }
+      .sub-form-card {
+        padding: 1.1rem;
+      }
+    }
+    /* 暗黑模式编辑弹窗精准适配 */
+    html.dark #subscriptionModal > .sub-modal-panel {
+      background: #111827;
+      border: 1px solid #374151;
+    }
+    html.dark .sub-modal-header,
+    html.dark .sub-modal-footer {
+      background: #1f2937;
+      border-color: #374151;
+    }
+    html.dark .sub-modal-close {
+      background: #374151;
+      color: #d1d5db;
+    }
+    html.dark .sub-form-card {
+      background: #1f2937;
+      border-color: #374151;
+    }
+    html.dark .sub-card-title { color: #a5b4fc; }
+    html.dark .sub-field-label { color: #d1d5db; }
+    html.dark .sub-input,
+    html.dark .sub-money-group,
+    html.dark .sub-switch-card,
+    html.dark .sub-pill-check,
+    html.dark .sub-preset-chip {
+      background: #111827 !important;
+      border-color: #374151 !important;
+      color: #f3f4f6 !important;
+    }
+    html.dark .sub-money-currency {
+      color: #e5e7eb !important;
+      border-right-color: #374151 !important;
+      background: transparent !important;
+    }
+    html.dark .sub-money-amount {
+      color: #f9fafb !important;
+      background: transparent !important;
+    }
+    html.dark .sub-switch-label { color: #e5e7eb; }
+    html.dark .sub-toggle-input { background: #4b5563 !important; border: none !important; }
+    html.dark .sub-toggle-input:checked { background: #6366f1 !important; }
+    html.dark .sub-calc-btn {
+      background: rgba(99, 102, 241, 0.24);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.3);
     }
   </style>
 </head>
@@ -882,163 +1230,164 @@
     </div>
   </div>
 
-  <div id="subscriptionModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-gray-600 bg-opacity-50">
-    <div class="m-modal-panel relative w-auto max-w-2xl mx-3 md:mx-auto my-3 md:my-10 bg-white rounded-2xl md:rounded-lg shadow-xl">
-      <div class="m-modal-header bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-2xl md:rounded-t-lg">
-        <div class="flex items-center justify-between">
-          <h3 id="modalTitle" class="text-base md:text-lg font-medium text-gray-900">添加新订阅</h3>
-          <button id="closeModal" class="text-gray-400 hover:text-gray-600 p-1">
-            <i class="fas fa-times text-xl"></i>
-          </button>
+  <div id="subscriptionModal" class="fixed inset-0 z-50 hidden bg-gray-900 bg-opacity-50">
+    <div class="sub-modal-panel">
+      <div class="sub-modal-header">
+        <div class="sub-modal-title-group">
+          <span class="sub-modal-icon"><i class="fas fa-sliders-h"></i></span>
+          <h3 id="modalTitle" class="text-base md:text-lg font-semibold text-gray-900 truncate">添加新订阅</h3>
         </div>
+        <button id="closeModal" type="button" aria-label="关闭" class="sub-modal-close">
+          <i class="fas fa-times text-sm"></i>
+        </button>
       </div>
-      
-      <form id="subscriptionForm" class="m-modal-form p-6 space-y-5">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">订阅名称 *</label>
-            <input type="text" id="name" required
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-            <div class="error-message text-red-500" data-for="name"></div>
-          </div>
-          
-          <div class="custom-dropdown-wrapper">
-            <label for="customType" class="block text-sm font-medium text-gray-700 mb-1">订阅类型</label>
-            <input type="text" id="customType" placeholder="选择或输入自定义类型" autocomplete="off"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-            <div id="customTypeDropdown" class="custom-dropdown-list"></div>
-          </div>
 
-          <div class="custom-dropdown-wrapper">
-            <label for="category" class="block text-sm font-medium text-gray-700 mb-1">分类标签</label>
-            <input type="text" id="category" placeholder="选择或输入自定义标签" autocomplete="off"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-            <div id="categoryDropdown" class="custom-dropdown-list"></div>
-            <p class="mt-1 text-xs text-gray-500">可输入多个标签并使用"/"分隔</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              费用设置 <span class="text-gray-400 text-xs ml-1">可选</span>
-            </label>
-            <div class="flex space-x-2">
-              <div class="w-24 flex-shrink-0"> 
-                <select id="currency" class="h-10 w-full px-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
-                  <option value="CNY" selected>CNY (¥)</option>
-                  <option value="USD">USD ($)</option>
-                  <option value="HKD">HKD (HK$)</option>
-                  <option value="TWD">TWD (NT$)</option>
-                  <option value="JPY">JPY (JP¥)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
-                  <option value="KRW">KRW (₩)</option>
-                  <option value="TRY">TRY (₺)</option>
-                </select>
+      <form id="subscriptionForm" class="sub-modal-form">
+        <div class="sub-modal-body">
+          <!-- 分组 1：基本信息 -->
+          <div class="sub-form-card">
+            <div class="sub-card-title">
+              <span class="sub-card-title-left"><i class="fas fa-tag"></i>基本信息</span>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label for="name" class="sub-field-label">订阅名称 *</label>
+                <input type="text" id="name" required placeholder="例如：Netflix、VPS、接码手机号" class="sub-input">
+                <div class="error-message text-red-500" data-for="name"></div>
               </div>
-              <div class="relative flex-1">
-                <input type="number" id="amount" step="0.01" min="0" placeholder="例如: 15.00"
-                  class="h-10 w-full px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
-              </div>
-            </div>
-            <p class="mt-1 text-xs text-gray-500">用于统计支出和生成仪表盘</p>
-          </div>
-
-          <div>
-             <div class="flex justify-between items-center mb-1">
-                <label for="subscriptionMode" class="block text-sm font-medium text-gray-700">订阅模式</label>
-             </div>
-            <select id="subscriptionMode" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white h-10">
-              <option value="cycle" selected>📅 循环订阅</option>
-              <option value="reset">⏳ 到期重置</option>
-            </select>
-            <p class="mt-1 text-xs text-gray-500 leading-relaxed">
-              <strong>循环</strong>：未过期续订时从当前到期日接续（如会员续费）；
-              <strong>重置</strong>：从支付日重新起算周期（如保号卡按充值日算）。
-            </p>
-
-            <div class="mt-2 flex items-center space-x-3 flex-wrap gap-y-1">
-                 <label class="inline-flex items-center cursor-pointer select-none">
-                  <input type="checkbox" id="showLunar" class="form-checkbox h-4 w-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
-                  <span class="ml-2 text-sm text-gray-600">显示农历日期</span>
-                </label>
-                <label class="inline-flex items-center cursor-pointer select-none">
-                  <input type="checkbox" id="useLunar" class="form-checkbox h-4 w-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
-                  <span class="ml-2 text-sm text-gray-600">农历周期</span>
-                </label>
-                <label class="inline-flex items-center cursor-pointer select-none" title="仅公历；续订/推算时落到目标月最后一天">
-                  <input type="checkbox" id="endOfMonth" class="form-checkbox h-4 w-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
-                  <span class="ml-2 text-sm text-gray-600">每月最后一天</span>
-                </label>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="md:col-span-2">
-            <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">开始日期</label>
-            <div class="relative">
-              <input type="text" id="startDate"
-                class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white"
-                placeholder="YYYY-MM-DD">
-              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <i class="fas fa-calendar text-gray-400"></i>
-              </div>
-               <div id="startDatePicker" class="custom-date-picker hidden absolute top-full left-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
-                  <div class="flex justify-between items-center mb-4">
-                    <button type="button" id="startDatePrevMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button>
-                    <div class="flex items-center space-x-2">
-                      <span id="startDateMonth" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">1月</span>
-                      <span class="text-gray-400">|</span>
-                      <span id="startDateYear" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">2024</span>
-                    </div>
-                    <button type="button" id="startDateNextMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-right"></i></button>
-                  </div>
-                  <div id="startDateMonthPicker" class="hidden mb-4"><div class="flex justify-between items-center mb-3"><span class="font-medium text-gray-900">选择月份</span><button type="button" id="startDateBackToCalendar" class="text-gray-600 hover:text-gray-800"><i class="fas fa-times"></i></button></div><div class="grid grid-cols-3 gap-2"><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="0">1月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="1">2月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="2">3月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="3">4月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="4">5月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="5">6月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="6">7月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="7">8月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="8">9月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="9">10月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="10">11月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="11">12月</button></div></div>
-                  <div id="startDateYearPicker" class="hidden mb-4"><div class="flex justify-between items-center mb-3"><span class="font-medium text-gray-900">选择年份</span><button type="button" id="startDateBackToCalendarFromYear" class="text-gray-600 hover:text-gray-800"><i class="fas fa-times"></i></button></div><div class="flex justify-between items-center mb-3"><button type="button"  id="startDatePrevYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button><span id="startDateYearRange" class="font-medium text-gray-900">2020-2029</span><button type="button"  id="startDateNextYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-right"></i></button></div><div id="startDateYearGrid" class="grid grid-cols-3 gap-2"></div></div>
-                  <div class="grid grid-cols-7 gap-2 mb-3"><div class="text-center text-sm font-semibold text-gray-600 py-2">日</div><div class="text-center text-sm font-semibold text-gray-600 py-2">一</div><div class="text-center text-sm font-semibold text-gray-600 py-2">二</div><div class="text-center text-sm font-semibold text-gray-600 py-2">三</div><div class="text-center text-sm font-semibold text-gray-600 py-2">四</div><div class="text-center text-sm font-semibold text-gray-600 py-2">五</div><div class="text-center text-sm font-semibold text-gray-600 py-2">六</div></div><div id="startDateCalendar" class="grid grid-cols-7 gap-2"></div>
-                  <div class="mt-4 pt-3 border-t border-gray-200"><button type="button" id="startDateGoToToday" class="w-full px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50 rounded-md"><i class="fas fa-calendar-day mr-2"></i>回到今天</button></div>
-               </div>
-            </div>
-            <div id="startDateLunar" class="lunar-display pl-1"></div>
-            <div class="error-message text-red-500" data-for="startDate"></div>
-          </div>
-          
-          <div>
-            <label for="periodValue" class="block text-sm font-medium text-gray-700 mb-1">周期数值 *</label>
-            <input type="number" id="periodValue" min="1" max="1000" value="1" required
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-            <div class="error-message text-red-500" data-for="periodValue"></div>
-          </div>
-          
-          <div>
-            <label for="periodUnit" class="block text-sm font-medium text-gray-700 mb-1">周期单位 *</label>
-            <select id="periodUnit" required
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-              <option value="day">天</option>
-              <option value="month" selected>月</option>
-              <option value="year">年</option>
-            </select>
-            <div class="mt-1 flex flex-wrap gap-1">
-              <button type="button" class="period-preset text-xs px-2 py-0.5 border border-gray-300 rounded hover:bg-indigo-50 text-gray-600" data-value="3" data-unit="month">季度</button>
-              <button type="button" class="period-preset text-xs px-2 py-0.5 border border-gray-300 rounded hover:bg-indigo-50 text-gray-600" data-value="6" data-unit="month">半年</button>
-              <button type="button" class="period-preset text-xs px-2 py-0.5 border border-gray-300 rounded hover:bg-indigo-50 text-gray-600" data-value="1" data-unit="year">一年</button>
-            </div>
-          </div>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-              <label for="expiryDate" class="block text-sm font-medium text-gray-700 mb-1">到期日期 *</label>
-              <div class="relative">
-                <input type="text" id="expiryDate" required
-                  class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white"
-                  placeholder="YYYY-MM-DD">
-                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                  <i class="fas fa-calendar text-gray-400"></i>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="custom-dropdown-wrapper">
+                  <label for="customType" class="sub-field-label">订阅类型</label>
+                  <input type="text" id="customType" placeholder="如：云服务" autocomplete="off" class="sub-input">
+                  <div id="customTypeDropdown" class="custom-dropdown-list"></div>
                 </div>
-                <div id="expiryDatePicker" class="custom-date-picker hidden absolute top-full left-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
+                <div class="custom-dropdown-wrapper">
+                  <label for="category" class="sub-field-label">分类标签</label>
+                  <input type="text" id="category" placeholder="多个用 / 分隔" autocomplete="off" class="sub-input">
+                  <div id="categoryDropdown" class="custom-dropdown-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分组 2：费用与周期 -->
+          <div class="sub-form-card">
+            <div class="sub-card-title">
+              <span class="sub-card-title-left"><i class="fas fa-coins"></i>费用与周期</span>
+            </div>
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label for="amount" class="sub-field-label">费用金额 <span class="text-gray-400 font-normal">可选</span></label>
+                  <div class="sub-money-group">
+                    <select id="currency" aria-label="币种" class="sub-money-currency">
+                      <option value="CNY" selected>CNY ¥</option>
+                      <option value="USD">USD $</option>
+                      <option value="HKD">HKD HK$</option>
+                      <option value="TWD">TWD NT$</option>
+                      <option value="JPY">JPY ¥</option>
+                      <option value="EUR">EUR €</option>
+                      <option value="GBP">GBP £</option>
+                      <option value="KRW">KRW ₩</option>
+                      <option value="TRY">TRY ₺</option>
+                    </select>
+                    <input type="number" id="amount" step="0.01" min="0" placeholder="0.00" class="sub-money-amount" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="subscriptionMode" class="sub-field-label">订阅模式</label>
+                  <select id="subscriptionMode" class="sub-input">
+                    <option value="cycle" selected>📅 循环订阅（顺延到期日）</option>
+                    <option value="reset">⏳ 到期重置（按支付日重算）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="periodValue" class="sub-field-label">周期数值 *</label>
+                  <input type="number" id="periodValue" min="1" max="1000" value="1" required class="sub-input">
+                  <div class="error-message text-red-500" data-for="periodValue"></div>
+                </div>
+                <div>
+                  <label for="periodUnit" class="sub-field-label">周期单位 *</label>
+                  <select id="periodUnit" required class="sub-input">
+                    <option value="day">天</option>
+                    <option value="month" selected>月</option>
+                    <option value="year">年</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="sub-preset-row">
+                <button type="button" class="period-preset sub-preset-chip" data-value="1" data-unit="month">每月</button>
+                <button type="button" class="period-preset sub-preset-chip" data-value="3" data-unit="month">季度</button>
+                <button type="button" class="period-preset sub-preset-chip" data-value="6" data-unit="month">半年</button>
+                <button type="button" class="period-preset sub-preset-chip" data-value="1" data-unit="year">一年</button>
+              </div>
+
+              <div class="sub-pill-checks">
+                <label class="sub-pill-check">
+                  <input type="checkbox" id="showLunar">
+                  <span>显示农历</span>
+                </label>
+                <label class="sub-pill-check">
+                  <input type="checkbox" id="useLunar">
+                  <span>农历周期</span>
+                </label>
+                <label class="sub-pill-check" title="仅公历；续订/推算时落到目标月最后一天">
+                  <input type="checkbox" id="endOfMonth">
+                  <span>每月最后一天</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分组 3：起止日期 -->
+          <div class="sub-form-card">
+            <div class="sub-card-title">
+              <span class="sub-card-title-left"><i class="far fa-calendar-alt"></i>起止日期</span>
+              <button type="button" id="calculateExpiryBtn" class="sub-calc-btn">
+                <i class="fas fa-magic"></i><span>自动推算到期</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label for="startDate" class="sub-field-label">开始日期</label>
+                <div class="relative">
+                  <input type="text" id="startDate" class="sub-input pr-9" placeholder="YYYY-MM-DD">
+                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <i class="far fa-calendar text-gray-400"></i>
+                  </div>
+                  <div id="startDatePicker" class="custom-date-picker hidden absolute top-full left-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
+                    <div class="flex justify-between items-center mb-4">
+                      <button type="button" id="startDatePrevMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button>
+                      <div class="flex items-center space-x-2">
+                        <span id="startDateMonth" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">1月</span>
+                        <span class="text-gray-400">|</span>
+                        <span id="startDateYear" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">2024</span>
+                      </div>
+                      <button type="button" id="startDateNextMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div id="startDateMonthPicker" class="hidden mb-4"><div class="flex justify-between items-center mb-3"><span class="font-medium text-gray-900">选择月份</span><button type="button" id="startDateBackToCalendar" class="text-gray-600 hover:text-gray-800"><i class="fas fa-times"></i></button></div><div class="grid grid-cols-3 gap-2"><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="0">1月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="1">2月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="2">3月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="3">4月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="4">5月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="5">6月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="6">7月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="7">8月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="8">9月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="9">10月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="10">11月</button><button type="button" class="month-option px-3 py-2 text-sm rounded hover:bg-gray-100" data-month="11">12月</button></div></div>
+                    <div id="startDateYearPicker" class="hidden mb-4"><div class="flex justify-between items-center mb-3"><span class="font-medium text-gray-900">选择年份</span><button type="button" id="startDateBackToCalendarFromYear" class="text-gray-600 hover:text-gray-800"><i class="fas fa-times"></i></button></div><div class="flex justify-between items-center mb-3"><button type="button"  id="startDatePrevYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button><span id="startDateYearRange" class="font-medium text-gray-900">2020-2029</span><button type="button"  id="startDateNextYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-right"></i></button></div><div id="startDateYearGrid" class="grid grid-cols-3 gap-2"></div></div>
+                    <div class="grid grid-cols-7 gap-2 mb-3"><div class="text-center text-sm font-semibold text-gray-600 py-2">日</div><div class="text-center text-sm font-semibold text-gray-600 py-2">一</div><div class="text-center text-sm font-semibold text-gray-600 py-2">二</div><div class="text-center text-sm font-semibold text-gray-600 py-2">三</div><div class="text-center text-sm font-semibold text-gray-600 py-2">四</div><div class="text-center text-sm font-semibold text-gray-600 py-2">五</div><div class="text-center text-sm font-semibold text-gray-600 py-2">六</div></div><div id="startDateCalendar" class="grid grid-cols-7 gap-2"></div>
+                    <div class="mt-4 pt-3 border-t border-gray-200"><button type="button" id="startDateGoToToday" class="w-full px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50 rounded-md"><i class="fas fa-calendar-day mr-2"></i>回到今天</button></div>
+                  </div>
+                </div>
+                <div id="startDateLunar" class="lunar-display pl-1"></div>
+                <div class="error-message text-red-500" data-for="startDate"></div>
+              </div>
+
+              <div>
+                <label for="expiryDate" class="sub-field-label">到期日期 *</label>
+                <div class="relative">
+                  <input type="text" id="expiryDate" required class="sub-input pr-9" placeholder="YYYY-MM-DD">
+                  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <i class="far fa-calendar text-gray-400"></i>
+                  </div>
+                  <div id="expiryDatePicker" class="custom-date-picker hidden absolute top-full left-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
                     <div class="flex justify-between items-center mb-4">
                       <button type="button" id="expiryDatePrevMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button>
                       <div class="flex items-center space-x-2"><span id="expiryDateMonth" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">1月</span><span class="text-gray-400">|</span><span id="expiryDateYear" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">2024</span></div>
@@ -1048,89 +1397,78 @@
                     <div id="expiryDateYearPicker" class="hidden mb-4"><div class="flex justify-between items-center mb-3"><span class="font-medium text-gray-900">选择年份</span><button type="button" id="expiryDateBackToCalendarFromYear" class="text-gray-600 hover:text-gray-800"><i class="fas fa-times"></i></button></div><div class="flex justify-between items-center mb-3"><button type="button" id="expiryDatePrevYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button><span id="expiryDateYearRange" class="font-medium text-gray-900">2020-2029</span><button type="button" id="expiryDateNextYearDecade" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-right"></i></button></div><div id="expiryDateYearGrid" class="grid grid-cols-3 gap-2"></div></div>
                     <div class="grid grid-cols-7 gap-2 mb-3"><div class="text-center text-sm font-semibold text-gray-600 py-2">日</div><div class="text-center text-sm font-semibold text-gray-600 py-2">一</div><div class="text-center text-sm font-semibold text-gray-600 py-2">二</div><div class="text-center text-sm font-semibold text-gray-600 py-2">三</div><div class="text-center text-sm font-semibold text-gray-600 py-2">四</div><div class="text-center text-sm font-semibold text-gray-600 py-2">五</div><div class="text-center text-sm font-semibold text-gray-600 py-2">六</div></div><div id="expiryDateCalendar" class="grid grid-cols-7 gap-2"></div>
                     <div class="mt-4 pt-3 border-t border-gray-200"><button type="button" id="expiryDateGoToToday" class="w-full px-3 py-2 text-sm text-indigo-600 hover:bg-indigo-50 rounded-md"><i class="fas fa-calendar-day mr-2"></i>回到今天</button></div>
+                  </div>
                 </div>
+                <div id="expiryDateLunar" class="lunar-display pl-1"></div>
+                <div class="error-message text-red-500" data-for="expiryDate"></div>
               </div>
-              <div id="expiryDateLunar" class="lunar-display pl-1 mb-1"></div>
-              <div class="error-message text-red-500" data-for="expiryDate"></div>
-          </div>
-
-          <div class="flex items-start">
-              <button type="button" id="calculateExpiryBtn" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-md shadow-sm text-sm font-medium transition-colors flex items-center justify-center h-10 whitespace-nowrap">
-                <i class="fas fa-calculator mr-2"></i>自动计算到期日期
-              </button>
-          </div>
-        </div>
-
-        <!-- 提醒规则编辑器（多条规则）。隐藏的 reminderUnit/reminderValue 仅作为后端兜底字段保留。 -->
-        <div class="bg-gray-50 rounded-lg p-3.5 md:p-4 border border-gray-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <label class="block text-sm font-semibold text-gray-700">
-              <i class="fas fa-bell text-indigo-500 mr-1"></i> 提醒规则
-              <span class="hidden sm:inline text-xs font-normal text-gray-500 ml-2">（支持多条规则；新订阅默认 7/3/1 天 + 当天）</span>
-            </label>
-            <div class="flex items-center space-x-2">
-              <button type="button" id="reminderRulesPresetBtn"
-                class="text-xs px-2 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700">
-                <i class="fas fa-magic"></i> 应用预设(7/3/1/当天)
-              </button>
-              <button type="button" id="reminderRulesAddBtn"
-                class="text-xs px-2 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                <i class="fas fa-plus"></i> 添加规则
-              </button>
             </div>
           </div>
-          <div id="reminderRulesContainer" class="space-y-2">
-            <!-- 规则行由 JS 注入 -->
-          </div>
-          <p class="mt-2 text-xs text-gray-500 leading-relaxed">
-            <strong class="text-gray-600">触发语义（精确匹配）：</strong>
-            「到期前 N 天」仅在剩余天数<strong>正好等于 N</strong> 时发送一次，不会在第 N-1…1 天自动连发。
-            若希望 7/3/1 天都提醒，请添加多条规则（可用上方预设）。
-            类型：到期前 = 精确日/小时；到期当天；到期后 = 每 X 小时重复直到续费/手动确认。
-          </p>
-          <!-- 兜底字段：旧调度器路径需要这两个值；当 reminderRules 为空时仍生效 -->
-          <input type="hidden" id="reminderUnit" value="day">
-          <input type="hidden" id="reminderValue" value="7">
-          <div class="error-message text-red-500" data-for="reminderValue"></div>
-          <p id="reminderHint" class="hidden"></p>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-3">选项设置</label>
-               <div class="flex items-center space-x-6">
-                  <label class="inline-flex items-center cursor-pointer select-none group">
-                    <input type="checkbox" id="isActive" checked 
-                      class="form-checkbox h-5 w-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 transition duration-150 ease-in-out">
-                    <span class="ml-2 text-sm text-gray-700 font-medium group-hover:text-indigo-700">启用订阅</span>
-                  </label>
-                  
-                  <label class="inline-flex items-center cursor-pointer select-none group">
-                    <input type="checkbox" id="autoRenew" checked 
-                      class="form-checkbox h-5 w-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 transition duration-150 ease-in-out">
-                    <span class="ml-2 text-sm text-gray-700 font-medium group-hover:text-indigo-700">自动续订</span>
-                  </label>
-               </div>
+          <!-- 分组 4：提醒规则 -->
+          <div class="sub-form-card">
+            <div class="sub-card-title">
+              <span class="sub-card-title-left"><i class="far fa-bell"></i>提醒规则</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="reminderRulesPresetBtn" class="sub-preset-chip">
+                  <i class="fas fa-magic mr-1"></i>7/3/1/当天
+                </button>
+                <button type="button" id="reminderRulesAddBtn" class="sub-calc-btn">
+                  <i class="fas fa-plus"></i><span>添加</span>
+                </button>
+              </div>
             </div>
+            <div id="reminderRulesContainer" class="space-y-2">
+              <!-- 规则行由 JS 注入 -->
+            </div>
+            <details class="mt-2 text-xs text-gray-500">
+              <summary class="cursor-pointer select-none hover:text-indigo-600">触发规则说明（精确匹配）</summary>
+              <p class="mt-1.5 leading-relaxed">
+                「到期前 N 天」仅在剩余天数正好等于 N 时发送一次；如需 7/3/1 天都提醒请添加多条规则。到期后规则按设定小时重复直至续费或停用。
+              </p>
+            </details>
+            <!-- 兜底字段：旧调度器路径需要这两个值；当 reminderRules 为空时仍生效 -->
+            <input type="hidden" id="reminderUnit" value="day">
+            <input type="hidden" id="reminderValue" value="7">
+            <div class="error-message text-red-500" data-for="reminderValue"></div>
+            <p id="reminderHint" class="hidden"></p>
+          </div>
+
+          <!-- 分组 5：状态与备注 -->
+          <div class="sub-form-card">
+            <div class="sub-card-title">
+              <span class="sub-card-title-left"><i class="fas fa-toggle-on"></i>状态与备注</span>
+            </div>
+            <div class="space-y-3">
+              <div class="sub-switch-grid">
+                <label class="sub-switch-card">
+                  <span class="sub-switch-label">启用订阅</span>
+                  <input type="checkbox" id="isActive" checked class="sub-toggle-input">
+                </label>
+                <label class="sub-switch-card">
+                  <span class="sub-switch-label">自动续订</span>
+                  <input type="checkbox" id="autoRenew" checked class="sub-toggle-input">
+                </label>
+              </div>
+              <div>
+                <label for="notes" class="sub-field-label">备注</label>
+                <textarea id="notes" rows="2" placeholder="可选：记录账号、优惠价格或续费注意事项..." class="sub-input"></textarea>
+                <div class="error-message text-red-500"></div>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" id="subscriptionId">
         </div>
 
-        <div>
-          <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">备注</label>
-          <textarea id="notes" rows="2" placeholder="可添加相关备注信息..."
-            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
-          <div class="error-message text-red-500"></div>
-        </div>
-        
-        <input type="hidden" id="subscriptionId">
-
-        <div class="m-modal-footer flex justify-end space-x-3 pt-4 border-t border-gray-200">
-          <button type="button" id="cancelBtn" 
-            class="px-5 py-2 border border-gray-300 rounded-lg md:rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 bg-white transition-colors">
+        <div class="sub-modal-footer">
+          <button type="button" id="cancelBtn"
+            class="px-5 py-2.5 border border-gray-300 rounded-xl md:rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 bg-white transition-colors">
             取消
           </button>
-          <button type="submit" 
-            class="btn-primary text-white px-6 py-2 rounded-lg md:rounded-md text-sm font-medium shadow-md hover:shadow-lg transform active:scale-95 transition-all">
-            <i class="fas fa-save mr-2"></i>保存
+          <button type="submit"
+            class="btn-primary text-white px-6 py-2.5 rounded-xl md:rounded-lg text-sm font-semibold shadow-md hover:shadow-lg transform active:scale-95 transition-all">
+            <i class="fas fa-check mr-1.5"></i>保存订阅
           </button>
         </div>
       </form>
