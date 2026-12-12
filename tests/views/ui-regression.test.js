@@ -163,4 +163,11 @@ describe('adminPage 回归检查', () => {
     expect(adminPage).not.toMatch(/(?<![-\w])(?:min-w-\[|h-\[|text-orange-|shrink-0)\b/);
     expect(adminPage).not.toContain('// 美元');
   });
+
+  it('包含移动端现代卡片视图容器、折叠操作区与订阅计数徽章', () => {
+    expect(adminPage).toContain('id="mobileSubscriptionList"');
+    expect(adminPage).toContain('id="subscriptionCountBadge"');
+    expect(adminPage).toContain('m-sub-card');
+    expect(adminPage).toContain('m-more-toggle');
+  });
 });

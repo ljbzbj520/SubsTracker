@@ -308,33 +308,351 @@
     }
 
     @media (max-width: 767px) {
-      .table-container { overflow: hidden; }
-      .responsive-table thead { display: none; }
-      .responsive-table tbody, .responsive-table tr, .responsive-table td { display: block; width: 100%; }
-      .responsive-table tr { margin-bottom: 1.5rem; border: 1px solid #ddd; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow: hidden; }
-      .responsive-table td { display: flex; justify-content: flex-start; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #eee; }
-      .responsive-table td:last-of-type { border-bottom: none; }
-      .responsive-table td:before { content: attr(data-label); font-weight: 600; text-align: left; padding-right: 1rem; color: #374151; white-space: nowrap; }
-      .action-buttons-wrapper { justify-content: flex-start; }
-
-      .notes-container, .hover-container {
-        max-width: 180px; /* Adjust for new layout */
-        text-align: right;
-      }
-      .td-content-wrapper .notes-text {
-        text-align: right;
-      }
-     }
-    @media (max-width: 767px) {
       #systemTimeDisplay {
         display: none !important;
+      }
+      #toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
+      }
+      .admin-toolbar-filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+      .admin-toolbar-filters select {
+        font-size: 0.8125rem;
+        padding: 0.5rem 0.5rem;
+        border-radius: 0.625rem;
       }
     }
     @media (min-width: 768px) {
       .table-container { overflow-x: auto; }
       .responsive-table { min-width: 960px; }
       .responsive-table td[data-label="操作"] { min-width: 16rem; }
+      .admin-toolbar-filters {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
     }
+
+    /* === 移动端现代订阅卡片视图 (< 768px) === */
+    .m-sub-card {
+      position: relative;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 14px 14px 12px 17px;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .m-sub-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: #10b981;
+    }
+    .m-sub-card.is-soon::before { background: #f59e0b; }
+    .m-sub-card.is-expired::before { background: #ef4444; }
+    .m-sub-card.is-disabled::before { background: #9ca3af; }
+    .m-sub-card.is-disabled { opacity: 0.78; }
+
+    .m-sub-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m-sub-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .m-sub-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .m-sub-name {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #111827;
+      word-break: break-word;
+    }
+    .m-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .m-status-pill.st-active { background: #ecfdf5; color: #047857; }
+    .m-status-pill.st-soon { background: #fef3c7; color: #b45309; }
+    .m-status-pill.st-expired { background: #fee2e2; color: #b91c1c; }
+    .m-status-pill.st-disabled { background: #f3f4f6; color: #4b5563; }
+
+    .m-sub-price-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .m-sub-price {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .m-sub-currency {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    .m-sub-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.02em;
+    }
+    .m-sub-period {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .m-sub-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .m-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      line-height: 1.4;
+    }
+    .m-chip-indigo { background: #eef2ff; color: #4338ca; }
+    .m-chip-yellow { background: #fef3c7; color: #92400e; }
+    .m-chip-purple { background: #f3e8ff; color: #6b21a8; }
+
+    .m-sub-notes {
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #6b7280;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .m-sub-notes.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+    }
+
+    .m-sub-meta {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .m-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .m-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: #374151;
+      flex-wrap: wrap;
+    }
+    .m-meta-date {
+      font-weight: 600;
+      color: #1f2937;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-meta-lunar {
+      font-size: 11px;
+      color: #4f46e5;
+    }
+    .m-days-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-days-badge.d-ok { background: #e0e7ff; color: #3730a3; }
+    .m-days-badge.d-soon { background: #fef3c7; color: #b45309; }
+    .m-days-badge.d-expired { background: #fee2e2; color: #b91c1c; }
+    .m-days-badge.d-disabled { background: #e5e7eb; color: #4b5563; }
+
+    .m-meta-reminder {
+      color: #6b7280;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .m-meta-start {
+      font-size: 11px;
+      color: #9ca3af;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-sub-actions {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .m-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .m-act-btn:active { transform: scale(0.97); }
+    .m-act-primary { background: #eef2ff; color: #4338ca; border-color: rgba(99, 102, 241, 0.16); }
+    .m-act-success { background: #ecfdf5; color: #047857; border-color: rgba(16, 185, 129, 0.18); }
+    .m-act-neutral { background: #f3f4f6; color: #374151; border-color: rgba(107, 114, 128, 0.12); }
+    .m-act-teal { background: #f0fdfa; color: #0f766e; border-color: rgba(20, 184, 166, 0.18); }
+    .m-act-info { background: #eff6ff; color: #1d4ed8; border-color: rgba(59, 130, 246, 0.18); }
+    .m-act-warning { background: #fffbeb; color: #b45309; border-color: rgba(245, 158, 11, 0.2); }
+    .m-act-danger { background: #fef2f2; color: #dc2626; border-color: rgba(239, 68, 68, 0.18); }
+
+    .m-more-chevron {
+      font-size: 10px;
+      transition: transform 0.2s ease;
+    }
+    .m-more-toggle[aria-expanded="true"] {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .m-more-toggle[aria-expanded="true"] .m-more-chevron {
+      transform: rotate(180deg);
+    }
+
+    .m-sub-more {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+      display: none;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .m-sub-more.open {
+      display: grid;
+    }
+
+    .m-empty-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 28px 16px;
+      text-align: center;
+      color: #6b7280;
+    }
+
+    /* 移动端暗黑模式精准适配 */
+    html.dark .m-sub-card,
+    html.dark .m-empty-card {
+      background: #1f2937;
+      border-color: #374151;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+    html.dark .m-sub-name,
+    html.dark .m-sub-amount,
+    html.dark .m-meta-date {
+      color: #f9fafb;
+    }
+    html.dark .m-sub-currency,
+    html.dark .m-sub-period,
+    html.dark .m-sub-notes,
+    html.dark .m-meta-reminder {
+      color: #9ca3af;
+    }
+    html.dark .m-meta-start { color: #6b7280; }
+    html.dark .m-meta-lunar { color: #93c5fd; }
+    html.dark .m-sub-meta {
+      background: rgba(17, 24, 39, 0.65);
+      border-color: rgba(55, 65, 81, 0.8);
+    }
+    html.dark .m-meta-left { color: #d1d5db; }
+    html.dark .m-chip { background: #374151; color: #d1d5db; }
+    html.dark .m-chip-indigo { background: rgba(79, 70, 229, 0.28); color: #c7d2fe; }
+    html.dark .m-chip-yellow { background: rgba(180, 83, 9, 0.3); color: #fde68a; }
+    html.dark .m-chip-purple { background: rgba(126, 34, 206, 0.32); color: #e9d5ff; }
+    html.dark .m-status-pill.st-active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    html.dark .m-status-pill.st-soon { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    html.dark .m-status-pill.st-expired { background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
+    html.dark .m-status-pill.st-disabled { background: #374151; color: #d1d5db; }
+    html.dark .m-days-badge.d-ok { background: rgba(99, 102, 241, 0.28); color: #c7d2fe; }
+    html.dark .m-days-badge.d-soon { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
+    html.dark .m-days-badge.d-expired { background: rgba(239, 68, 68, 0.26); color: #fca5a5; }
+    html.dark .m-days-badge.d-disabled { background: #374151; color: #9ca3af; }
+    html.dark .m-act-primary { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.25); }
+    html.dark .m-act-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.24); }
+    html.dark .m-act-neutral { background: #374151; color: #e5e7eb; border-color: #4b5563; }
+    html.dark .m-act-teal { background: rgba(20, 184, 166, 0.2); color: #5eead4; border-color: rgba(45, 212, 191, 0.24); }
+    html.dark .m-act-info { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border-color: rgba(96, 165, 250, 0.25); }
+    html.dark .m-act-warning { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(251, 191, 36, 0.24); }
+    html.dark .m-act-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border-color: rgba(248, 113, 113, 0.25); }
+    html.dark .m-more-toggle[aria-expanded="true"] { background: #4b5563; color: #f9fafb; }
+    html.dark .m-sub-more { border-top-color: #374151; }
 
     /* Toast 样式 */
     #toast-container {
@@ -434,59 +752,71 @@
     </div>
   </nav>
   
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-800">订阅列表</h2>
-        <p class="text-sm text-gray-500 mt-1">使用搜索与分类快速定位订阅，开启农历显示可同步查看农历日期</p>
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8">
+    <div class="flex flex-col gap-3 md:gap-4 mb-4 md:mb-6">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800">订阅列表</h2>
+            <span id="subscriptionCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">0</span>
+          </div>
+          <p class="hidden md:block text-sm text-gray-500 mt-1">使用搜索与分类快速定位订阅，开启农历显示可同步查看农历日期</p>
+        </div>
+        <button id="addSubscriptionBtn" class="btn-primary text-white px-3.5 py-2 md:px-4 rounded-lg md:rounded-md text-sm font-medium flex items-center flex-shrink-0">
+          <i class="fas fa-plus mr-1.5 md:mr-2"></i><span class="md:hidden">添加</span><span class="hidden md:inline">添加新订阅</span>
+        </button>
       </div>
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 w-full">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:flex-1 lg:max-w-2xl">
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 md:gap-4 w-full">
+        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 w-full lg:flex-1">
           <div class="relative flex-1 lg:max-w-md" style="min-width: 200px;">
-            <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注..." class="w-full pl-10 pr-8 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+            <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注..." class="w-full pl-9 pr-8 py-2 border border-gray-300 rounded-xl md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
-              <i class="fas fa-search"></i>
+              <i class="fas fa-search text-xs md:text-sm"></i>
             </span>
-            <button id="clearSearch" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600" style="display:none;" onclick="document.getElementById('searchKeyword').value='';this.style.display='none';renderSubscriptionTable();">
+            <button id="clearSearch" type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600" style="display:none;" onclick="document.getElementById('searchKeyword').value='';this.style.display='none';renderSubscriptionTable();">
               <i class="fas fa-times"></i>
             </button>
           </div>
-          <div class="sm:w-36 lg:w-32">
-            <select id="modeFilter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
-              <option value="">全部模式</option>
-              <option value="cycle">循环订阅</option>
-              <option value="reset">到期重置</option>
-            </select>
+          <div class="admin-toolbar-filters">
+            <div class="md:w-32">
+              <select id="modeFilter" aria-label="按模式筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+                <option value="">全部模式</option>
+                <option value="cycle">循环订阅</option>
+                <option value="reset">到期重置</option>
+              </select>
+            </div>
+            <div class="md:w-32">
+              <select id="statusFilter" aria-label="按状态筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+                <option value="">全部状态</option>
+                <option value="active">正常</option>
+                <option value="soon">即将到期</option>
+                <option value="expired">已过期</option>
+                <option value="disabled">已停用</option>
+              </select>
+            </div>
+            <div class="md:w-40">
+              <select id="categoryFilter" aria-label="按分类筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+                <option value="">全部分类</option>
+              </select>
+            </div>
           </div>
-          <div class="sm:w-36 lg:w-32">
-            <select id="statusFilter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
-              <option value="">全部状态</option>
-              <option value="active">正常</option>
-              <option value="soon">即将到期</option>
-              <option value="expired">已过期</option>
-              <option value="disabled">已停用</option>
-            </select>
-          </div>
-          <div class="sm:w-44 lg:w-40">
-            <select id="categoryFilter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
-              <option value="">全部分类</option>
-            </select>
-          </div>
-
         </div>
-        <div class="flex items-center space-x-3 lg:space-x-4">
-        <label class="lunar-toggle">
-          <input type="checkbox" id="listShowLunar" class="form-checkbox h-4 w-4 text-indigo-600 flex-shrink-0">
-          <span class="text-gray-700">显示农历</span>
-        </label>
-        <button id="addSubscriptionBtn" class="btn-primary text-white px-4 py-2 rounded-md text-sm font-medium flex items-center flex-shrink-0">
-          <i class="fas fa-plus mr-2"></i>添加新订阅
-        </button>
-      </div>
+        <div class="flex items-center justify-between md:justify-end gap-3 px-0.5 md:px-0">
+          <span class="text-xs text-gray-500 md:hidden"><i class="fas fa-sort-amount-up-alt mr-1 text-indigo-500"></i>按到期时间升序</span>
+          <label class="lunar-toggle mb-0">
+            <input type="checkbox" id="listShowLunar" class="form-checkbox h-4 w-4 text-indigo-600 flex-shrink-0">
+            <span class="text-gray-700 text-xs md:text-sm">显示农历</span>
+          </label>
+        </div>
       </div>
     </div>
-    
-    <div class="table-container bg-white rounded-lg overflow-hidden">
+
+    <!-- 移动端现代卡片列表 (< 768px) -->
+    <div id="mobileSubscriptionList" class="md:hidden space-y-3"></div>
+
+    <!-- 桌面端表格 (>= 768px) -->
+    <div class="hidden md:block table-container bg-white rounded-lg overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full divide-y divide-gray-200 responsive-table">
           <thead class="bg-gray-50">
@@ -1608,6 +1938,8 @@ const lunarBiz = {
 
     function renderSubscriptionTable() {
       const tbody = document.getElementById('subscriptionsBody');
+      const mobileList = document.getElementById('mobileSubscriptionList');
+      const countBadge = document.getElementById('subscriptionCountBadge');
       if (!tbody) {
         return;
       }
@@ -1649,8 +1981,11 @@ const lunarBiz = {
         });
       }
 
-      // 清空表格
+      // 清空表格与移动端卡片列表
       tbody.innerHTML = '';
+      if (mobileList) {
+        mobileList.innerHTML = '';
+      }
 
       const currentTime = new Date();
       const currentTimestamp = currentTime.getTime();
@@ -1693,13 +2028,36 @@ const lunarBiz = {
         });
       }
 
+      if (countBadge) {
+        const totalCount = Array.isArray(subscriptionsCache) ? subscriptionsCache.length : 0;
+        countBadge.textContent = filtered.length === totalCount
+          ? String(totalCount)
+          : (filtered.length + '/' + totalCount);
+      }
+
       if (filtered.length === 0) {
         const hasAnySubs = Array.isArray(subscriptionsCache) && subscriptionsCache.length > 0;
         const hasActiveFilters = Boolean(keyword || selectedCategory || selectedMode || selectedStatus);
         if (!hasAnySubs && !hasActiveFilters) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-gray-500"><div>还没有添加任何订阅</div><div class="text-xs text-gray-400 mt-1">点击右上角「添加新订阅」开始记录</div></td></tr>';
+          if (mobileList) {
+            mobileList.innerHTML =
+              '<div class="m-empty-card">' +
+                '<div class="text-2xl mb-2 text-indigo-400"><i class="far fa-calendar-plus"></i></div>' +
+                '<div class="text-sm font-medium text-gray-700">还没有添加任何订阅</div>' +
+                '<div class="text-xs text-gray-400 mt-1">点击右上角「+ 添加」开始记录</div>' +
+              '</div>';
+          }
         } else {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-500"><div>没有符合条件的订阅</div><button type="button" onclick="document.getElementById(\'searchKeyword\').value=\'\';document.getElementById(\'clearSearch\').style.display=\'none\';document.getElementById(\'categoryFilter\').value=\'\';document.getElementById(\'modeFilter\').value=\'\';document.getElementById(\'statusFilter\').value=\'\';renderSubscriptionTable();" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800"><i class="fas fa-undo mr-1"></i>清除筛选条件</button></td></tr>';
+          const resetAction = "document.getElementById('searchKeyword').value='';document.getElementById('clearSearch').style.display='none';document.getElementById('categoryFilter').value='';document.getElementById('modeFilter').value='';document.getElementById('statusFilter').value='';renderSubscriptionTable();";
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-500"><div>没有符合条件的订阅</div><button type="button" onclick="' + resetAction + '" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800"><i class="fas fa-undo mr-1"></i>清除筛选条件</button></td></tr>';
+          if (mobileList) {
+            mobileList.innerHTML =
+              '<div class="m-empty-card">' +
+                '<div class="text-sm font-medium text-gray-700">没有符合条件的订阅</div>' +
+                '<button type="button" onclick="' + resetAction + '" class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium m-act-primary"><i class="fas fa-undo mr-1"></i>清除筛选条件</button>' +
+              '</div>';
+          }
         }
         return;
       }
@@ -1708,6 +2066,7 @@ const lunarBiz = {
 
       // 使用 DocumentFragment 进行批量插入，减少页面重绘（移动端性能关键）
       const fragment = document.createDocumentFragment();
+      const mobileFragment = document.createDocumentFragment();
 
       filtered.forEach(subscription => {
         const row = document.createElement('tr');
@@ -1885,9 +2244,150 @@ const lunarBiz = {
           '</td>';
 
         fragment.appendChild(row);
+
+        // === 移动端现代分层卡片渲染 ===
+        if (mobileList) {
+          const card = document.createElement('article');
+          const stateClass = !subscription.isActive
+            ? 'is-disabled'
+            : (isExpired ? 'is-expired' : (isSoon ? 'is-soon' : 'is-active'));
+          card.className = 'm-sub-card ' + stateClass;
+
+          let mobileStatusPill = '';
+          let daysBadgeClass = 'd-ok';
+          if (!subscription.isActive) {
+            mobileStatusPill = '<span class="m-status-pill st-disabled"><i class="fas fa-pause-circle"></i>已停用</span>';
+            daysBadgeClass = 'd-disabled';
+          } else if (isExpired) {
+            mobileStatusPill = '<span class="m-status-pill st-expired"><i class="fas fa-exclamation-circle"></i>已过期</span>';
+            daysBadgeClass = 'd-expired';
+          } else if (isSoon) {
+            mobileStatusPill = '<span class="m-status-pill st-soon"><i class="fas fa-exclamation-triangle"></i>即将到期</span>';
+            daysBadgeClass = 'd-soon';
+          } else {
+            mobileStatusPill = '<span class="m-status-pill st-active"><i class="fas fa-check-circle"></i>正常</span>';
+            daysBadgeClass = 'd-ok';
+          }
+
+          const mobilePeriodSuffix = periodText
+            ? '<div class="m-sub-period">' +
+                (subscription.autoRenew !== false
+                  ? '<i class="fas fa-sync-alt text-blue-500" title="自动续订"></i>'
+                  : '<i class="fas fa-ban text-gray-400" title="不自动续订"></i>') +
+                '<span>每 ' + escapeHtml(periodText) + '</span>' +
+              '</div>'
+            : '';
+
+          const mobilePriceHtml = hasAmount
+            ? '<div class="m-sub-price">' +
+                '<span class="m-sub-currency">' + escapeHtml(currencySymbol) + '</span>' +
+                '<span class="m-sub-amount">' + Number(subscription.amount).toFixed(2) + '</span>' +
+              '</div>' + mobilePeriodSuffix
+            : '<div class="m-sub-price"><span class="text-xs text-gray-400">未设金额</span></div>' + mobilePeriodSuffix;
+
+          const chipParts = [];
+          if (subscription.customType) {
+            chipParts.push('<span class="m-chip"><i class="fas fa-layer-group"></i>' + escapeHtml(subscription.customType) + '</span>');
+          }
+          categoryTokens.forEach(cat => {
+            chipParts.push('<span class="m-chip m-chip-indigo"><i class="fas fa-tag"></i>' + escapeHtml(cat) + '</span>');
+          });
+          if (subscription.subscriptionMode === 'reset') {
+            chipParts.push('<span class="m-chip m-chip-yellow"><i class="fas fa-hourglass-end"></i>到期重置</span>');
+          }
+          if (subscription.useLunar) {
+            chipParts.push('<span class="m-chip m-chip-purple"><i class="fas fa-moon"></i>农历周期</span>');
+          }
+          const mobileTagsHtml = chipParts.length
+            ? '<div class="m-sub-tags">' + chipParts.join('') + '</div>'
+            : '';
+
+          const mobileNotesHtml = subscription.notes
+            ? '<div class="m-sub-notes" title="点击展开/收起备注">' + escapeHtml(subscription.notes) + '</div>'
+            : '';
+
+          const mobileStartShort = subscription.startDate
+            ? '始 ' + formatDateInTimezone(subscription.startDate, globalTimezone)
+            : '';
+
+          const mobileLunarInline = lunarExpiryText
+            ? '<span class="m-meta-lunar">' + escapeHtml(lunarExpiryText) + '</span>'
+            : '';
+
+          card.innerHTML =
+            '<div class="m-sub-head">' +
+              '<div class="m-sub-title-wrap">' +
+                '<div class="m-sub-name-row">' +
+                  '<span class="m-sub-name">' + escapeHtml(subscription.name) + '</span>' +
+                  mobileStatusPill +
+                '</div>' +
+                mobileTagsHtml +
+              '</div>' +
+              '<div class="m-sub-price-box">' + mobilePriceHtml + '</div>' +
+            '</div>' +
+            mobileNotesHtml +
+            '<div class="m-sub-meta">' +
+              '<div class="m-meta-row">' +
+                '<div class="m-meta-left">' +
+                  '<i class="far fa-calendar-alt text-indigo-500"></i>' +
+                  '<span class="m-meta-date">' + escapeHtml(expiryDateText) + '</span>' +
+                  mobileLunarInline +
+                '</div>' +
+                '<span class="m-days-badge ' + daysBadgeClass + '">' + escapeHtml(daysLeftText) + '</span>' +
+              '</div>' +
+              '<div class="m-meta-row">' +
+                '<div class="m-meta-left m-meta-reminder">' +
+                  '<i class="far fa-bell text-indigo-400"></i>' +
+                  '<span>' + escapeHtml(reminder.displayText) + '</span>' +
+                '</div>' +
+                (mobileStartShort ? '<span class="m-meta-start">' + escapeHtml(mobileStartShort) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="m-sub-actions">' +
+              '<button type="button" class="edit m-act-btn m-act-primary" data-id="' + safeId + '"><i class="fas fa-edit"></i><span>编辑</span></button>' +
+              '<button type="button" class="renew-now m-act-btn m-act-success" data-id="' + safeId + '"><i class="fas fa-sync-alt"></i><span>续订</span></button>' +
+              '<button type="button" class="view-history m-act-btn m-act-neutral" data-id="' + safeId + '"><i class="fas fa-history"></i><span>历史</span></button>' +
+              '<button type="button" class="m-more-toggle m-act-btn m-act-neutral" aria-expanded="false"><i class="fas fa-ellipsis-h"></i><span>更多</span><i class="fas fa-chevron-down m-more-chevron"></i></button>' +
+            '</div>' +
+            '<div class="m-sub-more">' +
+              '<button type="button" class="clone m-act-btn m-act-teal" data-id="' + safeId + '"><i class="fas fa-copy"></i><span>克隆</span></button>' +
+              '<button type="button" class="test-notify m-act-btn m-act-info" data-id="' + safeId + '"><i class="fas fa-paper-plane"></i><span>测试</span></button>' +
+              (subscription.isActive
+                ? '<button type="button" class="toggle-status m-act-btn m-act-warning" data-id="' + safeId + '" data-action="deactivate"><i class="fas fa-pause-circle"></i><span>停用</span></button>'
+                : '<button type="button" class="toggle-status m-act-btn m-act-success" data-id="' + safeId + '" data-action="activate"><i class="fas fa-play-circle"></i><span>启用</span></button>') +
+              '<button type="button" class="delete m-act-btn m-act-danger" data-id="' + safeId + '"><i class="fas fa-trash-alt"></i><span>删除</span></button>' +
+            '</div>';
+
+          mobileFragment.appendChild(card);
+        }
       });
 
       tbody.appendChild(fragment);
+      if (mobileList) {
+        mobileList.appendChild(mobileFragment);
+        mobileList.querySelectorAll('.m-more-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.m-sub-card');
+            const drawer = card ? card.querySelector('.m-sub-more') : null;
+            if (!drawer) return;
+            const willOpen = !drawer.classList.contains('open');
+            mobileList.querySelectorAll('.m-sub-more.open').forEach(el => {
+              if (el !== drawer) {
+                el.classList.remove('open');
+                const otherBtn = el.closest('.m-sub-card') && el.closest('.m-sub-card').querySelector('.m-more-toggle');
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+              }
+            });
+            drawer.classList.toggle('open', willOpen);
+            btn.setAttribute('aria-expanded', String(willOpen));
+          });
+        });
+        mobileList.querySelectorAll('.m-sub-notes').forEach(noteEl => {
+          noteEl.addEventListener('click', () => {
+            noteEl.classList.toggle('expanded');
+          });
+        });
+      }
       document.querySelectorAll('.edit').forEach(button => {
         button.addEventListener('click', editSubscription);
       });
@@ -1965,8 +2465,14 @@ const lunarBiz = {
         }
 
         const tbody = document.getElementById('subscriptionsBody');
-        if (tbody && showLoading) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>';
+        const mobileList = document.getElementById('mobileSubscriptionList');
+        if (showLoading) {
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>';
+          }
+          if (mobileList) {
+            mobileList.innerHTML = '<div class="m-empty-card"><i class="fas fa-spinner fa-spin mr-2 text-indigo-500"></i>加载中...</div>';
+          }
         }
 
         const response = await apiFetch('/api/subscriptions');
@@ -1980,8 +2486,12 @@ const lunarBiz = {
         if (error && error.message === 'AUTH_EXPIRED') return;
         console.error('加载订阅失败:', error);
         const tbody = document.getElementById('subscriptionsBody');
+        const mobileList = document.getElementById('mobileSubscriptionList');
         if (tbody) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</td></tr>';
+        }
+        if (mobileList) {
+          mobileList.innerHTML = '<div class="m-empty-card text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</div>';
         }
         showToast('加载订阅列表失败', 'error');
       }
