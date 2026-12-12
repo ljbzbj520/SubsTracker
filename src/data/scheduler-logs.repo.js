@@ -20,6 +20,8 @@
  */
 
 const PREFIX = 'sched_log:';
+const RECENT_INDEX_KEY = 'sched_log_recent';
+const RECENT_INDEX_LIMIT = 50;
 const DEFAULT_TTL_SEC = 30 * 24 * 3600;
 
 /**
@@ -70,7 +72,27 @@ export async function writeLog(env, entry, opts = {}) {
   await env.SUBSCRIPTIONS_KV.put(key, JSON.stringify(stored), {
     expirationTtl: Math.max(60, opts.ttlSec || DEFAULT_TTL_SEC)
   });
-  return { key, ...stored };
+  const result = { key, ...stored };
+
+  // 同步更新单 Key 热缓存（最近 50 条），避免仪表盘/日志页每次执行慢速 KV.list
+  try {
+    const rawRecent = await env.SUBSCRIPTIONS_KV.get(RECENT_INDEX_KEY);
+    let existing = [];
+    if (rawRecent) {
+      const parsed = JSON.parse(rawRecent);
+      if (Array.isArray(parsed)) existing = parsed;
+    }
+    const merged = [result, ...existing.filter((item) => item && item.key !== key)]
+      .sort((a, b) => String(b.key || '').localeCompare(String(a.key || '')))
+      .slice(0, RECENT_INDEX_LIMIT);
+    await env.SUBSCRIPTIONS_KV.put(RECENT_INDEX_KEY, JSON.stringify(merged), {
+      expirationTtl: DEFAULT_TTL_SEC
+    });
+  } catch {
+    // 索引更新失败不影响主日志写入，读取时会自动兜底扫描
+  }
+
+  return result;
 }
 
 /**
@@ -83,7 +105,22 @@ export async function writeLog(env, entry, opts = {}) {
 export async function getRecent(env, limit = 20) {
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 20));
 
-  // KV.list 默认升序；想要倒序需要拉全后排序
+  // 优先走单 Key 热缓存（1 次边缘读，跳过全局 KV.list 扫描与 N 次并发 get）
+  if (safeLimit <= RECENT_INDEX_LIMIT) {
+    try {
+      const rawRecent = await env.SUBSCRIPTIONS_KV.get(RECENT_INDEX_KEY);
+      if (rawRecent) {
+        const parsed = JSON.parse(rawRecent);
+        if (Array.isArray(parsed)) {
+          return parsed.slice(0, safeLimit);
+        }
+      }
+    } catch {
+      // 解析失败时自动回退到全量扫描
+    }
+  }
+
+  // 兜底：KV.list 默认升序；想要倒序需要拉全后排序
   const allKeys = [];
   let cursor;
   do {
@@ -97,7 +134,8 @@ export async function getRecent(env, limit = 20) {
   } while (cursor && allKeys.length < 5000);
 
   allKeys.sort((a, b) => b.localeCompare(a));
-  const top = allKeys.slice(0, safeLimit);
+  const fetchCount = Math.max(safeLimit, Math.min(RECENT_INDEX_LIMIT, allKeys.length));
+  const top = allKeys.slice(0, fetchCount);
   const items = await Promise.all(
     top.map(async (key) => {
       const raw = await env.SUBSCRIPTIONS_KV.get(key);
@@ -110,5 +148,20 @@ export async function getRecent(env, limit = 20) {
     })
   );
   // @ts-ignore - 过滤 null
-  return items.filter((x) => x != null);
+  const validItems = items.filter((x) => x != null);
+
+  // 首次回退扫描后顺手回填热缓存，后续请求即享单 Key 极速读取
+  if (validItems.length > 0) {
+    try {
+      await env.SUBSCRIPTIONS_KV.put(
+        RECENT_INDEX_KEY,
+        JSON.stringify(validItems.slice(0, RECENT_INDEX_LIMIT)),
+        { expirationTtl: DEFAULT_TTL_SEC }
+      );
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return validItems.slice(0, safeLimit);
 }

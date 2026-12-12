@@ -8,7 +8,7 @@
  *   旧 'scheduler_status' / 'scheduler_status_history' 已废弃（迁移会清掉）
  *
  */
-import { getAllSubscriptions } from '../../data/subscriptions.js';
+import * as subRepo from '../../data/subscriptions.repo.js';
 import {
   getDynamicRates,
   calculateMonthlyExpense,
@@ -86,23 +86,24 @@ function normalizeSchedulerEntry(entry) {
 
 async function handleDashboardStats(env, config) {
   try {
-    const subscriptions = await getAllSubscriptions(env);
     const timezone = (config && config.TIMEZONE) || 'UTC';
 
-    /** 从结构化日志库读最新调度状态，统一映射 schedulerStatus 与 schedulerStatusHistory */
-    let schedulerStatus = null;
-    let schedulerStatusHistory = [];
-    try {
-      const recent = await schedulerLogsRepo.getRecent(env, 30);
-      schedulerStatusHistory = recent.map(normalizeSchedulerEntry).filter(Boolean);
-      if (schedulerStatusHistory.length > 0) {
-        schedulerStatus = schedulerStatusHistory[0];
-      }
-    } catch (error) {
-      console.error('读取调度日志失败:', error);
-    }
+    // 三路全并发：直接读纯订阅（跳过仪表盘无用的 reminder_rules）、单 Key 热缓存调度日志与汇率
+    const [subscriptions, recentLogs, rates] = await Promise.all([
+      subRepo.listAll(env).catch((error) => {
+        console.error('读取订阅列表失败:', error);
+        return [];
+      }),
+      schedulerLogsRepo.getRecent(env, 30).catch((error) => {
+        console.error('读取调度日志失败:', error);
+        return [];
+      }),
+      getDynamicRates(env)
+    ]);
 
-    const rates = await getDynamicRates(env);
+    const schedulerStatusHistory = recentLogs.map(normalizeSchedulerEntry).filter(Boolean);
+    const schedulerStatus = schedulerStatusHistory.length > 0 ? schedulerStatusHistory[0] : null;
+
     const monthlyExpense = calculateMonthlyExpense(subscriptions, timezone, rates);
     const yearlyExpense = calculateYearlyExpense(subscriptions, timezone, rates);
     const recurringCost = calculateRecurringCost(subscriptions, rates);

@@ -28,7 +28,7 @@ async function getDynamicRates(env) {
     const fetchInit = {};
     try {
       if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-        fetchInit.signal = AbortSignal.timeout(5000);
+        fetchInit.signal = AbortSignal.timeout(2500);
       }
     } catch {
       /* ignore */

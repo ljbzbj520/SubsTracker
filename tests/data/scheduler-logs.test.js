@@ -73,4 +73,16 @@ describe('scheduler-logs.repo', () => {
     expect(r[0].status).toBe('skipped');
     expect(r[0].reason).toBe('not_in_window');
   });
+
+  it('缺少热缓存 sched_log_recent 时兜底扫描并自动回填', async () => {
+    await env.SUBSCRIPTIONS_KV.put(
+      'sched_log:2026-05-25T00:00:00.000Z',
+      JSON.stringify({ startedAt: '2026-05-25T00:00:00.000Z', status: 'ok', sentCount: 1 })
+    );
+    const r = await getRecent(env, 10);
+    expect(r).toHaveLength(1);
+    expect(r[0].sentCount).toBe(1);
+    const cached = await env.SUBSCRIPTIONS_KV.get('sched_log_recent');
+    expect(cached).toBeTruthy();
+  });
 });

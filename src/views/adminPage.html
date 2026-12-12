@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>订阅管理系统</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources}  <style>
@@ -2820,8 +2821,31 @@ const lunarBiz = {
       listShowLunar.addEventListener('change', handleListLunarToggle);
     }
 
+    const SUBS_CACHE_KEY = 'substracker_subs_cache_v1';
+    const SUBS_CACHE_TTL_MS = 10 * 60 * 1000;
+
+    function readSubsSnapshot() {
+      try {
+        const raw = sessionStorage.getItem(SUBS_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.ts || !Array.isArray(parsed.data)) return null;
+        if (Date.now() - parsed.ts > SUBS_CACHE_TTL_MS) return null;
+        return parsed.data;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeSubsSnapshot(data) {
+      try {
+        sessionStorage.setItem(SUBS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+      } catch { /* ignore */ }
+    }
+
     // 获取所有订阅并按到期时间排序
     async function loadSubscriptions(showLoading = true) {
+      let renderedFromCache = false;
       try {
         const listShowLunar = document.getElementById('listShowLunar');
         const saved = safeGetStorage('showLunar');
@@ -2836,11 +2860,19 @@ const lunarBiz = {
         const tbody = document.getElementById('subscriptionsBody');
         const mobileList = document.getElementById('mobileSubscriptionList');
         if (showLoading) {
-          if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>';
-          }
-          if (mobileList) {
-            mobileList.innerHTML = '<div class="m-empty-card"><i class="fas fa-spinner fa-spin mr-2 text-indigo-500"></i>加载中...</div>';
+          const snapshot = readSubsSnapshot();
+          if (snapshot && snapshot.length > 0) {
+            subscriptionsCache = snapshot;
+            populateCategoryFilter(subscriptionsCache);
+            renderSubscriptionTable();
+            renderedFromCache = true;
+          } else {
+            if (tbody) {
+              tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>';
+            }
+            if (mobileList) {
+              mobileList.innerHTML = '<div class="m-empty-card"><i class="fas fa-spinner fa-spin mr-2 text-indigo-500"></i>加载中...</div>';
+            }
           }
         }
 
@@ -2849,18 +2881,21 @@ const lunarBiz = {
         const data = await response.json();
 
         subscriptionsCache = Array.isArray(data) ? data : [];
+        writeSubsSnapshot(subscriptionsCache);
         populateCategoryFilter(subscriptionsCache);
         renderSubscriptionTable();
       } catch (error) {
         if (error && error.message === 'AUTH_EXPIRED') return;
         console.error('加载订阅失败:', error);
-        const tbody = document.getElementById('subscriptionsBody');
-        const mobileList = document.getElementById('mobileSubscriptionList');
-        if (tbody) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</td></tr>';
-        }
-        if (mobileList) {
-          mobileList.innerHTML = '<div class="m-empty-card text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</div>';
+        if (!renderedFromCache) {
+          const tbody = document.getElementById('subscriptionsBody');
+          const mobileList = document.getElementById('mobileSubscriptionList');
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</td></tr>';
+          }
+          if (mobileList) {
+            mobileList.innerHTML = '<div class="m-empty-card text-red-500"><i class="fas fa-exclamation-circle mr-2"></i>加载失败，请刷新页面重试</div>';
+          }
         }
         showToast('加载订阅列表失败', 'error');
       }
