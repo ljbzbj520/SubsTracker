@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>系统配置 - 订阅管理系统</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources} <style>
@@ -41,17 +42,60 @@
     
     .config-section { 
       border: 1px solid #e5e7eb; 
-      border-radius: 8px; 
+      border-radius: 14px; 
       padding: 16px; 
-      margin-bottom: 24px; 
+      margin-bottom: 18px; 
+      transition: border-color 0.2s ease, opacity 0.2s ease;
     }
     .config-section.active { 
       background-color: #f8fafc; 
-      border-color: #6366f1; 
+      border-color: rgba(99, 102, 241, 0.45); 
     }
     .config-section.inactive { 
       background-color: #f9fafb; 
-      opacity: 0.7; 
+      opacity: 0.72; 
+    }
+    .cfg-toggle-input {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 40px;
+      height: 23px;
+      border-radius: 9999px;
+      background: #d1d5db;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cfg-toggle-input::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .cfg-toggle-input:checked { background: #4f46e5; }
+    .cfg-toggle-input:checked::after { transform: translateX(17px); }
+    html.dark .cfg-toggle-input { background: #4b5563 !important; border: none !important; }
+    html.dark .cfg-toggle-input:checked { background: #6366f1 !important; }
+    @media (max-width: 767px) {
+      #toast-container { top: 12px; left: 12px; right: 12px; max-width: none; }
+      #configMainCard { padding: 1rem !important; border-radius: 1rem !important; }
+      .config-section { padding: 13px; border-radius: 13px; margin-bottom: 14px; }
+      #configForm input[type="text"],
+      #configForm input[type="password"],
+      #configForm input[type="url"],
+      #configForm input[type="email"],
+      #configForm input[type="number"],
+      #configForm select,
+      #configForm textarea {
+        border-radius: 10px;
+      }
     }
     /* === Config Page 暗黑模式修复 === */
     html.dark .config-section {
@@ -137,8 +181,8 @@
   </nav>
   
   <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8 pb-24">
-    <div class="bg-white rounded-lg shadow-md p-6">
-      <h2 class="text-2xl font-bold text-gray-800 mb-6">系统配置</h2>
+    <div id="configMainCard" class="bg-white rounded-2xl md:rounded-xl shadow-md p-4 md:p-6">
+      <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">系统配置</h2>
       <div id="defaultPasswordBanner" class="hidden mb-4 p-3 rounded-md border border-yellow-300 bg-yellow-50 text-yellow-900 text-sm">
         <i class="fas fa-exclamation-triangle mr-1"></i>
         检测到仍在使用默认管理员密码（password）。请立即修改下方「管理员密码」并保存，避免公网被接管。
@@ -245,7 +289,7 @@
           </div>
           <div class="mb-6">
             <label class="block text-sm font-medium text-gray-700 mb-3">通知方式（可多选）</label>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-3 md:gap-4">
               <label class="inline-flex items-center">
                 <input type="checkbox" name="enabledNotifiers" value="telegram" class="form-checkbox h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
                 <span class="ml-2 text-sm text-gray-700">Telegram</span>
@@ -720,8 +764,49 @@
           </div>
         </div>
 
+        <!-- 账单月报与私有日历订阅 -->
+        <div class="config-section active" id="automationExtrasSection">
+          <h3 class="text-base md:text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-calendar-alt text-indigo-500 mr-2"></i>账单月报与日历订阅
+          </h3>
+
+          <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-white border border-gray-200 mb-4">
+            <div>
+              <div class="text-sm font-semibold text-gray-800">每月 1 号自动推送账单月报</div>
+              <p class="text-xs text-gray-500 mt-0.5">每月 1 号在允许通知时段自动汇总本月待扣款清单与固定摊销月均/年均，推送至已启用的通知渠道。</p>
+            </div>
+            <input type="checkbox" id="monthlyReportEnabled" class="cfg-toggle-input" aria-label="开启每月1号账单月报">
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-white border border-gray-200 space-y-3">
+            <div>
+              <label for="calendarToken" class="block text-sm font-semibold text-gray-800">私有 iCalendar (`.ics`) 日历订阅令牌</label>
+              <p class="text-xs text-gray-500 mt-0.5">生成并保存后，可将下方订阅链接添加到 Apple 日历、Google 日历或桌面小组件，实时同步全部活跃订阅到期日。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="calendarToken" placeholder="点击右侧“随机生成”或留空保持不变" class="flex-1 min-w-0 border border-gray-300 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+              <button type="button" id="genCalendarTokenBtn" class="px-3 py-2 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 whitespace-nowrap">
+                <i class="fas fa-dice mr-1"></i>随机生成
+              </button>
+              <button type="button" id="clearCalendarTokenBtn" class="px-3 py-2 rounded-lg text-xs font-medium bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 whitespace-nowrap">
+                清空关闭
+              </button>
+            </div>
+            <p id="CALENDAR_TOKENStatus" class="text-xs text-gray-500">加载中...</p>
+            <div id="calendarFeedPreviewWrap" class="hidden p-2.5 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+              <div class="text-xs font-medium text-gray-600">订阅链接（请先点下方「保存配置」使新令牌生效）：</div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="calendarFeedUrl" readonly class="readonly-input flex-1 min-w-0 border border-gray-300 rounded-md py-1.5 px-2.5 text-xs font-mono">
+                <button type="button" id="copyCalendarFeedBtn" class="px-3 py-1.5 rounded-md text-xs font-medium btn-primary text-white whitespace-nowrap">
+                  <i class="fas fa-copy mr-1"></i>复制
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex justify-end">
-          <button type="submit" class="btn-primary text-white px-6 py-2 rounded-md text-sm font-medium">
+          <button type="submit" class="btn-primary text-white px-6 py-2.5 rounded-xl md:rounded-md text-sm font-medium w-full md:w-auto">
             <i class="fas fa-save mr-2"></i>保存配置
           </button>
         </div>
@@ -871,6 +956,7 @@
       setSecretStatus('SERVERCHAN_SENDKEY', cfg.SERVERCHAN_SENDKEY ? '已配置（已隐藏）' : '未配置');
       setSecretStatus('PUSHPLUS_TOKEN', cfg.PUSHPLUS_TOKEN ? '已配置（已隐藏）' : '未配置');
       setSecretStatus('WPUSH_APIKEY', cfg.WPUSH_APIKEY ? '已配置（已隐藏）' : '未配置');
+      setSecretStatus('CALENDAR_TOKEN', cfg.CALENDAR_TOKEN ? '已启用（令牌已隐藏；如需重新复制请点随机生成并保存）' : '未启用');
     }
 
     function wireSecretInput(inputId, key) {
@@ -959,6 +1045,11 @@
         document.getElementById('serverchanSendKey').value = '';
         document.getElementById('pushplusToken').value = '';
         if (document.getElementById('wpushApikey')) document.getElementById('wpushApikey').value = '';
+        if (document.getElementById('calendarToken')) document.getElementById('calendarToken').value = '';
+        const calPreviewWrap = document.getElementById('calendarFeedPreviewWrap');
+        if (calPreviewWrap) calPreviewWrap.classList.add('hidden');
+        const monthlyEl = document.getElementById('monthlyReportEnabled');
+        if (monthlyEl) monthlyEl.checked = config.MONTHLY_REPORT_ENABLED === true;
 
         window.SECRET_CONFIGURED = {
           TG_BOT_TOKEN: config.TG_BOT_TOKEN_CONFIGURED === true,
@@ -973,7 +1064,8 @@
           NTFY_TOKEN: config.NTFY_TOKEN_CONFIGURED === true,
           SERVERCHAN_SENDKEY: config.SERVERCHAN_SENDKEY_CONFIGURED === true,
           PUSHPLUS_TOKEN: config.PUSHPLUS_TOKEN_CONFIGURED === true,
-          WPUSH_APIKEY: config.WPUSH_APIKEY_CONFIGURED === true
+          WPUSH_APIKEY: config.WPUSH_APIKEY_CONFIGURED === true,
+          CALENDAR_TOKEN: config.CALENDAR_TOKEN_CONFIGURED === true
         };
 
         updateAllSecretStatus();
@@ -1173,6 +1265,8 @@
         RESEND_API_KEY: document.getElementById('resendApiKey').value.trim(),
         BARK_DEVICE_KEY: document.getElementById('barkDeviceKey').value.trim(),
         THIRD_PARTY_API_TOKEN: document.getElementById('thirdPartyToken').value.trim(),
+        CALENDAR_TOKEN: (document.getElementById('calendarToken') && document.getElementById('calendarToken').value.trim()) || '',
+        MONTHLY_REPORT_ENABLED: !!(document.getElementById('monthlyReportEnabled') && document.getElementById('monthlyReportEnabled').checked),
         GOTIFY_APP_TOKEN: document.getElementById('gotifyAppToken').value.trim(),
         SERVERCHAN_SENDKEY: document.getElementById('serverchanSendKey').value.trim(),
         PUSHPLUS_TOKEN: document.getElementById('pushplusToken').value.trim(),
@@ -1486,6 +1580,7 @@
       wireSecretInput('serverchanSendKey', 'SERVERCHAN_SENDKEY');
       wireSecretInput('pushplusToken', 'PUSHPLUS_TOKEN');
       if (document.getElementById('wpushApikey')) wireSecretInput('wpushApikey', 'WPUSH_APIKEY');
+      if (document.getElementById('calendarToken')) wireSecretInput('calendarToken', 'CALENDAR_TOKEN');
 
       wireClearSecretButton('clearTgBotToken', 'tgBotToken', 'TG_BOT_TOKEN');
       wireClearSecretButton('clearNotifyxApiKey', 'notifyxApiKey', 'NOTIFYX_API_KEY');
@@ -1500,6 +1595,61 @@
       wireClearSecretButton('clearServerchanSendKey', 'serverchanSendKey', 'SERVERCHAN_SENDKEY');
       wireClearSecretButton('clearPushplusToken', 'pushplusToken', 'PUSHPLUS_TOKEN');
       if (document.getElementById('clearWpushApikey')) wireClearSecretButton('clearWpushApikey', 'wpushApikey', 'WPUSH_APIKEY');
+      if (document.getElementById('clearCalendarTokenBtn')) wireClearSecretButton('clearCalendarTokenBtn', 'calendarToken', 'CALENDAR_TOKEN');
+
+      const calTokenInput = document.getElementById('calendarToken');
+      const calGenBtn = document.getElementById('genCalendarTokenBtn');
+      const calClearBtn = document.getElementById('clearCalendarTokenBtn');
+      const calPreviewWrap = document.getElementById('calendarFeedPreviewWrap');
+      const calFeedUrl = document.getElementById('calendarFeedUrl');
+      const calCopyBtn = document.getElementById('copyCalendarFeedBtn');
+
+      function updateCalendarPreview() {
+        if (!calTokenInput || !calPreviewWrap || !calFeedUrl) return;
+        const val = calTokenInput.value.trim();
+        if (val) {
+          calFeedUrl.value = window.location.origin + '/api/calendar.ics?token=' + encodeURIComponent(val);
+          calPreviewWrap.classList.remove('hidden');
+        } else {
+          calPreviewWrap.classList.add('hidden');
+        }
+      }
+
+      if (calTokenInput) {
+        calTokenInput.addEventListener('input', updateCalendarPreview);
+      }
+      if (calClearBtn) {
+        calClearBtn.addEventListener('click', () => {
+          if (calPreviewWrap) calPreviewWrap.classList.add('hidden');
+        });
+      }
+      if (calGenBtn && calTokenInput) {
+        calGenBtn.addEventListener('click', () => {
+          const bytes = new Uint8Array(24);
+          crypto.getRandomValues(bytes);
+          const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+          calTokenInput.value = hex;
+          CLEAR_SECRET_FIELDS.delete('CALENDAR_TOKEN');
+          setSecretStatus('CALENDAR_TOKEN', '已生成新令牌（请点「保存配置」生效）');
+          updateCalendarPreview();
+          markConfigDirty();
+          showToast('已生成日历订阅令牌，请保存配置并复制链接', 'info', 4000);
+        });
+      }
+      if (calCopyBtn && calFeedUrl) {
+        calCopyBtn.addEventListener('click', async () => {
+          const url = calFeedUrl.value.trim();
+          if (!url) return;
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast('日历订阅链接已复制', 'success');
+          } catch {
+            calFeedUrl.select();
+            document.execCommand('copy');
+            showToast('日历订阅链接已复制', 'success');
+          }
+        });
+      }
 
       loadConfig();
 

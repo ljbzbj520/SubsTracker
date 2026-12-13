@@ -117,6 +117,26 @@ function parseOptionalAmount(raw) {
 }
 
 /**
+ * 归一化可选管理/续费直达链接（仅放行 http/https，防 javascript: XSS）。
+ * @param {any} raw
+ * @returns {string}
+ */
+function sanitizeManageUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return '';
+}
+
+/**
  * 获取所有订阅（从新 repo 读取）。
  * 会附带 reminderRules / reminderRulesSummary，供列表展示真实提醒策略。
  *
@@ -283,6 +303,7 @@ async function createSubscription(subscription, env) {
       reminderDays: reminderSetting.unit === 'day' ? reminderSetting.value : undefined,
       reminderHours: reminderSetting.unit === 'hour' ? reminderSetting.value : undefined,
       notes: typeof subscription.notes === 'string' ? subscription.notes : '',
+      manageUrl: sanitizeManageUrl(subscription.manageUrl),
       amount: normalizedAmount,
       currency: subscription.currency || 'CNY',
       lastPaymentDate: initialPaymentDate,
@@ -494,6 +515,10 @@ async function updateSubscription(id, subscription, env) {
       reminderHours: reminderSetting.unit === 'hour' ? reminderSetting.value : undefined,
       notes:
         subscription.notes !== undefined ? String(subscription.notes) : existing.notes || '',
+      manageUrl:
+        subscription.manageUrl !== undefined
+          ? sanitizeManageUrl(subscription.manageUrl)
+          : existing.manageUrl || '',
       amount: newAmount,
       currency: subscription.currency || existing.currency || 'CNY',
       lastPaymentDate:

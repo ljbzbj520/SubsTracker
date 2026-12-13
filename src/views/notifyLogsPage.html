@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>通知历史 - 订阅管理系统</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources}
@@ -341,6 +342,7 @@
     function subDisplayName(subId) {
       if (!subId) return '-';
       if (subId === 'thirdparty') return '第三方 API';
+      if (subId === 'monthly-report') return '月度账单汇总';
       if (subId === 'manual-test' || subId === 'test') return '手动测试';
       return subNameMap[subId] || String(subId);
     }
@@ -357,6 +359,9 @@
       const str = String(ruleId);
       if (str === 'thirdparty') {
         return '<span class="text-xs bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">第三方 API</span>';
+      }
+      if (str === 'monthly-report') {
+        return '<span class="text-xs bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">月度账单</span>';
       }
       if (str === 'manual' || str === 'manual-test') {
         return '<span class="text-xs bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded">手动触发</span>';
@@ -655,13 +660,14 @@
       sync();
     }
 
-    // ─── 启动 ───
+    // ─── 启动（全并发加载，大幅降低首屏等待） ───
     (async function init() {
       setupMobileMenu();
-      await loadConfig();
-      startClock();
-      await loadSubs();
-      await Promise.all([loadLogs(), loadSchedLogs()]);
+      const cfgPromise = loadConfig().then(() => startClock());
+      const subsPromise = loadSubs();
+      const schedPromise = loadSchedLogs();
+      await Promise.all([cfgPromise, subsPromise]);
+      await Promise.all([loadLogs(), schedPromise]);
     })();
   </script>
 

@@ -164,24 +164,27 @@ function getRecentPayments(subscriptions, timezone) {
   return recentPayments.sort((a, b) => new Date(b.paymentDate) - new Date(a.paymentDate));
 }
 
-function getUpcomingRenewals(subscriptions, timezone) {
+function getUpcomingRenewals(subscriptions, timezone, maxDays = 7) {
   const now = getCurrentTimeInTimezone(timezone);
+  const safeMaxDays = Math.max(0, Number(maxDays) || 7);
   return subscriptions
     .filter(sub => {
       if (!sub || !sub.isActive || !sub.expiryDate) return false;
       const renewalDate = new Date(sub.expiryDate);
       if (Number.isNaN(renewalDate.getTime())) return false;
       const days = getDaysBetween(now, renewalDate, timezone);
-      return days >= 0 && days <= 7;
+      return days >= 0 && days <= safeMaxDays;
     })
     .map(sub => {
       const renewalDate = new Date(sub.expiryDate);
       const daysUntilRenewal = getDaysBetween(now, renewalDate, timezone);
       return {
+        id: sub.id,
         name: sub.name,
         amount: sub.amount || 0,
         currency: sub.currency || 'CNY',
         customType: sub.customType,
+        manageUrl: sub.manageUrl || '',
         renewalDate: sub.expiryDate,
         daysUntilRenewal
       };

@@ -1068,6 +1068,68 @@
       color: #c7d2fe;
       border-color: rgba(129, 140, 248, 0.3);
     }
+    /* 订阅列表实时算账汇总条、外币折算与直达管理链接 */
+    .admin-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 0.85rem;
+    }
+    .admin-summary-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .admin-summary-val {
+      font-weight: 700;
+      color: #4338ca;
+      font-size: 13px;
+    }
+    .m-sub-cny {
+      font-size: 11px;
+      color: #6b7280;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .m-manage-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+    .m-manage-link:hover { background: #dbeafe; }
+    html.dark .admin-summary-bar {
+      background: linear-gradient(135deg, #1f2937 0%, #242640 100%);
+      border-color: rgba(129, 140, 248, 0.28);
+      color: #d1d5db;
+    }
+    html.dark .admin-summary-val { color: #a5b4fc; }
+    html.dark .m-sub-cny { color: #9ca3af; }
+    html.dark .m-manage-link {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.28);
+    }
   </style>
 </head>
 <body class="bg-gray-100 min-h-screen has-bottom-nav">
@@ -1182,13 +1244,27 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center justify-between md:justify-end gap-3 px-0.5 md:px-0">
-          <span class="text-xs text-gray-500 md:hidden"><i class="fas fa-sort-amount-up-alt mr-1 text-indigo-500"></i>按到期时间升序</span>
+        <div class="flex items-center justify-between md:justify-end gap-2.5 px-0.5 md:px-0">
+          <select id="sortOrder" aria-label="排序方式" class="px-2.5 py-1.5 border border-gray-300 rounded-lg md:rounded-md bg-white text-xs md:text-sm text-gray-700 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="expiry_asc">到期最近</option>
+            <option value="monthly_desc">月均从高到低</option>
+            <option value="amount_desc">单次金额从高到低</option>
+            <option value="name_asc">名称 A-Z</option>
+          </select>
           <label class="lunar-toggle mb-0">
             <input type="checkbox" id="listShowLunar" class="form-checkbox h-4 w-4 text-indigo-600 flex-shrink-0">
             <span class="text-gray-700 text-xs md:text-sm">显示农历</span>
           </label>
         </div>
+      </div>
+    </div>
+
+    <!-- 实时算账汇总条（随搜索与分类即时重算） -->
+    <div id="filteredSummaryBar" class="admin-summary-bar" style="display:none;">
+      <div class="admin-summary-metrics">
+        <span><i class="fas fa-calculator text-indigo-500 mr-1"></i>当前筛选 <b id="summaryActiveCount">0</b> 项活跃</span>
+        <span>摊销月均 <span id="summaryMonthlyCny" class="admin-summary-val">¥0.00</span></span>
+        <span>年均 <span id="summaryYearlyCny" class="admin-summary-val">¥0.00</span></span>
       </div>
     </div>
 
@@ -1267,6 +1343,10 @@
                   <input type="text" id="category" placeholder="多个用 / 分隔" autocomplete="off" class="sub-input">
                   <div id="categoryDropdown" class="custom-dropdown-list"></div>
                 </div>
+              </div>
+              <div>
+                <label for="manageUrl" class="sub-field-label">管理 / 续费链接 <span class="text-gray-400 font-normal">可选</span></label>
+                <input type="url" id="manageUrl" placeholder="https:// 官网控制台或续费管理页" class="sub-input">
               </div>
             </div>
           </div>
@@ -2406,6 +2486,8 @@ const lunarBiz = {
       }
 
       if (filtered.length === 0) {
+        const summaryBar = document.getElementById('filteredSummaryBar');
+        if (summaryBar) summaryBar.style.display = 'none';
         const hasAnySubs = Array.isArray(subscriptionsCache) && subscriptionsCache.length > 0;
         const hasActiveFilters = Boolean(keyword || selectedCategory || selectedMode || selectedStatus);
         if (!hasAnySubs && !hasActiveFilters) {
@@ -2432,7 +2514,39 @@ const lunarBiz = {
         return;
       }
 
-      filtered.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+      // 实时算账汇总（按当前筛选结果中的活跃项折合 CNY）
+      const summaryBar = document.getElementById('filteredSummaryBar');
+      if (summaryBar) {
+        let activeInFilter = 0;
+        let sumMonthlyCny = 0;
+        filtered.forEach(sub => {
+          if (sub.isActive === false) return;
+          activeInFilter += 1;
+          sumMonthlyCny += getSubMonthlyCny(sub);
+        });
+        summaryBar.style.display = 'flex';
+        const cntEl = document.getElementById('summaryActiveCount');
+        const mEl = document.getElementById('summaryMonthlyCny');
+        const yEl = document.getElementById('summaryYearlyCny');
+        if (cntEl) cntEl.textContent = String(activeInFilter);
+        if (mEl) mEl.textContent = '¥' + sumMonthlyCny.toFixed(2);
+        if (yEl) yEl.textContent = '¥' + (sumMonthlyCny * 12).toFixed(2);
+      }
+
+      const sortEl = document.getElementById('sortOrder');
+      const sortMode = sortEl ? sortEl.value : 'expiry_asc';
+      filtered.sort((a, b) => {
+        if (sortMode === 'monthly_desc') {
+          return getSubMonthlyCny(b) - getSubMonthlyCny(a);
+        }
+        if (sortMode === 'amount_desc') {
+          return convertToCnyClient(b.amount, b.currency) - convertToCnyClient(a.amount, a.currency);
+        }
+        if (sortMode === 'name_asc') {
+          return String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN');
+        }
+        return new Date(a.expiryDate) - new Date(b.expiryDate);
+      });
 
       // 使用 DocumentFragment 进行批量插入，减少页面重绘（移动端性能关键）
       const fragment = document.createDocumentFragment();
@@ -2560,13 +2674,21 @@ const lunarBiz = {
           '<div class="text-xs text-gray-400 mt-1">' + escapeHtml(reminder.subtitle || '精确日触发') + '</div>';
 
         const currencySymbol = getCurrencySymbol(subscription.currency);
-
+        const currencyCode = String(subscription.currency || 'CNY').trim().toUpperCase();
         const hasAmount = subscription.amount !== null && subscription.amount !== undefined && subscription.amount !== '' && !Number.isNaN(Number(subscription.amount));
+        const cnyApprox = hasAmount && currencyCode !== 'CNY' ? convertToCnyClient(subscription.amount, currencyCode) : 0;
+        const cnyApproxHtml = cnyApprox > 0
+          ? '<div class="m-sub-cny">≈ ¥' + cnyApprox.toFixed(2) + '</div>'
+          : '';
+        const safeManageUrl = isSafeHttpUrl(subscription.manageUrl) ? escapeHtml(String(subscription.manageUrl).trim()) : '';
+        const manageLinkDesktopHtml = safeManageUrl
+          ? '<div class="mt-1"><a href="' + safeManageUrl + '" target="_blank" rel="noopener noreferrer" class="m-manage-link"><i class="fas fa-external-link-alt"></i><span>管理页</span></a></div>'
+          : '';
         const amountHtml = hasAmount
           ? '<div class="flex items-center gap-1">' +
               '<span class="text-xs text-gray-500 font-bold">' + escapeHtml(currencySymbol) + '</span>' +
               '<span class="text-sm font-medium text-gray-900">' + Number(subscription.amount).toFixed(2) + '</span>' +
-            '</div>'
+            '</div>' + cnyApproxHtml
           : '<span class="text-xs text-gray-400">未设置</span>';
 
         const safeId = escapeHtml(subscription.id);
@@ -2575,6 +2697,7 @@ const lunarBiz = {
           '<td data-label="名称" class="px-4 py-3"><div class="td-content-wrapper">' +
             nameHtml +
             notesHtml +
+            manageLinkDesktopHtml +
           '</div></td>' +
           '<td data-label="类型" class="px-4 py-3"><div class="td-content-wrapper space-y-1">' +
             '<div class="flex items-center gap-1">' +
@@ -2652,7 +2775,7 @@ const lunarBiz = {
             ? '<div class="m-sub-price">' +
                 '<span class="m-sub-currency">' + escapeHtml(currencySymbol) + '</span>' +
                 '<span class="m-sub-amount">' + Number(subscription.amount).toFixed(2) + '</span>' +
-              '</div>' + mobilePeriodSuffix
+              '</div>' + cnyApproxHtml + mobilePeriodSuffix
             : '<div class="m-sub-price"><span class="text-xs text-gray-400">未设金额</span></div>' + mobilePeriodSuffix;
 
           const chipParts = [];
@@ -2667,6 +2790,9 @@ const lunarBiz = {
           }
           if (subscription.useLunar) {
             chipParts.push('<span class="m-chip m-chip-purple"><i class="fas fa-moon"></i>农历周期</span>');
+          }
+          if (safeManageUrl) {
+            chipParts.push('<a href="' + safeManageUrl + '" target="_blank" rel="noopener noreferrer" class="m-manage-link"><i class="fas fa-external-link-alt"></i><span>管理</span></a>');
           }
           const mobileTagsHtml = chipParts.length
             ? '<div class="m-sub-tags">' + chipParts.join('') + '</div>'
@@ -2823,6 +2949,49 @@ const lunarBiz = {
 
     const SUBS_CACHE_KEY = 'substracker_subs_cache_v1';
     const SUBS_CACHE_TTL_MS = 10 * 60 * 1000;
+    let exchangeRates = {
+      CNY: 1, USD: 0.15, HKD: 1.18, TWD: 4.55, JPY: 24.0,
+      EUR: 0.138, GBP: 0.115, KRW: 200, TRY: 7.6
+    };
+
+    function isSafeHttpUrl(raw) {
+      if (typeof raw !== 'string') return false;
+      const t = raw.trim();
+      if (!t) return false;
+      try {
+        const u = new URL(t);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    function convertToCnyClient(amount, currency) {
+      const n = Number(amount);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      const code = String(currency || 'CNY').trim().toUpperCase();
+      if (code === 'CNY') return n;
+      const rate = exchangeRates[code];
+      if (!Number.isFinite(rate) || rate <= 0) return n;
+      return n / rate;
+    }
+
+    function getSubMonthlyCny(sub) {
+      if (!sub) return 0;
+      const cny = convertToCnyClient(sub.amount, sub.currency);
+      if (cny <= 0) return 0;
+      const pv = Number(sub.periodValue);
+      const val = Number.isFinite(pv) && pv > 0 ? pv : 1;
+      const unit = String(sub.periodUnit || 'month').toLowerCase();
+      if (unit === 'day') return (cny * (365 / val)) / 12;
+      if (unit === 'year') return (cny / val) / 12;
+      return cny / val;
+    }
+
+    const sortOrderSelect = document.getElementById('sortOrder');
+    if (sortOrderSelect) {
+      sortOrderSelect.addEventListener('change', () => renderSubscriptionTable());
+    }
 
     function readSubsSnapshot() {
       try {
@@ -2876,9 +3045,18 @@ const lunarBiz = {
           }
         }
 
-        const response = await apiFetch('/api/subscriptions');
+        const [response, ratesRes] = await Promise.all([
+          apiFetch('/api/subscriptions'),
+          apiFetch('/api/rates').catch(() => null)
+        ]);
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
+        if (ratesRes && ratesRes.ok) {
+          const ratesJson = await ratesRes.json().catch(() => null);
+          if (ratesJson && ratesJson.rates && typeof ratesJson.rates === 'object') {
+            exchangeRates = { ...exchangeRates, ...ratesJson.rates, CNY: 1 };
+          }
+        }
 
         subscriptionsCache = Array.isArray(data) ? data : [];
         writeSubsSnapshot(subscriptionsCache);
@@ -3687,6 +3865,8 @@ const lunarBiz = {
         document.getElementById('customType').value = subscription.customType || '';
         document.getElementById('category').value = subscription.category || '';
         document.getElementById('notes').value = subscription.notes || '';
+        const manageUrlElClone = document.getElementById('manageUrl');
+        if (manageUrlElClone) manageUrlElClone.value = subscription.manageUrl || '';
         document.getElementById('amount').value =
           subscription.amount !== null && subscription.amount !== undefined ? subscription.amount : '';
         document.getElementById('currency').value = subscription.currency || 'CNY';
@@ -4490,6 +4670,7 @@ const lunarBiz = {
         category: document.getElementById('category').value.trim(),
         subscriptionMode: document.getElementById('subscriptionMode').value, // 新增修改，表单提交时带上 subscriptionMode 字段
         notes: document.getElementById('notes').value.trim() || '',
+        manageUrl: (document.getElementById('manageUrl') && document.getElementById('manageUrl').value.trim()) || '',
         currency: document.getElementById('currency').value, // 新增修改，表单提交时带上 currency 字段
         amount: document.getElementById('amount').value === '' ? null : parseFloat(document.getElementById('amount').value),
         isActive: document.getElementById('isActive').checked,
@@ -4575,6 +4756,8 @@ const lunarBiz = {
           document.getElementById('customType').value = subscription.customType || '';
           document.getElementById('category').value = subscription.category || '';
           document.getElementById('notes').value = subscription.notes || '';
+          const manageUrlElEdit = document.getElementById('manageUrl');
+          if (manageUrlElEdit) manageUrlElEdit.value = subscription.manageUrl || '';
           document.getElementById('amount').value = subscription.amount !== null && subscription.amount !== undefined ? subscription.amount : '';
           document.getElementById('currency').value = subscription.currency || 'CNY';
           document.getElementById('isActive').checked = subscription.isActive !== false;

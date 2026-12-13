@@ -78,6 +78,16 @@
     .stat-card-highlight{border:1px solid rgba(99,102,241,0.22);background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%)}
     html.dark .stat-card-highlight{border-color:rgba(129,140,248,0.35);background:linear-gradient(135deg,#1f2937 0%,#262742 100%)}
     .stat-card-value{font-variant-numeric:tabular-nums}
+    .window-tabs{display:inline-flex;align-items:center;background:#f3f4f6;padding:3px;border-radius:9999px;gap:2px}
+    .window-tab{font-size:12px;font-weight:600;padding:3px 10px;border-radius:9999px;color:#6b7280;background:transparent;border:none;cursor:pointer;transition:all 0.15s ease}
+    .window-tab.active{background:#ffffff;color:#4f46e5;box-shadow:0 1px 3px rgba(15,23,42,0.12)}
+    .upcoming-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:#f8fafc;border:1px solid #f1f5f9;font-size:12px;color:#4b5563;font-variant-numeric:tabular-nums}
+    .upcoming-summary strong{color:#4f46e5;font-size:13px}
+    html.dark .window-tabs{background:#111827}
+    html.dark .window-tab{color:#9ca3af}
+    html.dark .window-tab.active{background:#374151;color:#c7d2fe}
+    html.dark .upcoming-summary{background:rgba(17,24,39,0.65);border-color:#374151;color:#d1d5db}
+    html.dark .upcoming-summary strong{color:#a5b4fc}
     @media (max-width: 767px) {
       .stat-card{padding:0.95rem 0.9rem;border-radius:14px}
       .stat-card-header{font-size:0.75rem;margin-bottom:0.3rem}
@@ -173,7 +183,11 @@
           <i class="fas fa-clock text-yellow-500"></i>
           <h3 class="text-base md:text-lg font-medium text-gray-900">即将续费</h3>
         </div>
-        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">未来7天</span>
+        <div id="upcomingWindowTabs" class="window-tabs" role="tablist" aria-label="续费时间窗口">
+          <button type="button" class="window-tab active" data-days="7">7天</button>
+          <button type="button" class="window-tab" data-days="30">30天</button>
+          <button type="button" class="window-tab" data-days="90">90天</button>
+        </div>
       </div>
       <div class="p-4 md:p-6" id="upcomingRenewals">
         <div class="loading-skeleton"></div>
@@ -358,6 +372,77 @@
 
     let latestSchedulerHistory = [];
     let latestDisplayTz = undefined;
+    let latestUpcoming90 = [];
+    let latestRates = { CNY: 1, USD: 0.15, HKD: 1.18, TWD: 4.55, JPY: 24.0, EUR: 0.138, GBP: 0.115, KRW: 200, TRY: 7.6 };
+    let selectedUpcomingDays = 7;
+
+    function convertDashToCny(amount, currency) {
+      const n = Number(amount);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      const code = String(currency || 'CNY').trim().toUpperCase();
+      if (code === 'CNY') return n;
+      const rate = latestRates && latestRates[code];
+      if (!Number.isFinite(rate) || rate <= 0) return n;
+      return n / rate;
+    }
+
+    function renderUpcomingRenewals() {
+      const ur = document.getElementById('upcomingRenewals');
+      if (!ur) return;
+      const list = latestUpcoming90.filter(s => (Number(s.daysUntilRenewal) || 0) <= selectedUpcomingDays);
+      if (list.length === 0) {
+        ur.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-text">未来 ${selectedUpcomingDays} 天内没有即将续费的订阅</div></div>`;
+        return;
+      }
+      let totalCny = 0;
+      list.forEach(s => { totalCny += convertDashToCny(s.amount, s.currency); });
+      const summaryHtml = `
+        <div class="upcoming-summary">
+          <span>未来 <b>${selectedUpcomingDays}</b> 天共 <b>${list.length}</b> 项待续费</span>
+          <span>预计合计 <strong>¥${totalCny.toFixed(2)}</strong> CNY</span>
+        </div>
+      `;
+      const itemsHtml = list.map(s => {
+        const days = Number(s.daysUntilRenewal) || 0;
+        const daysText = days <= 0 ? '今天到期' : `${days} 天后`;
+        const code = String(s.currency || 'CNY').trim().toUpperCase();
+        const cnyVal = code !== 'CNY' ? convertDashToCny(s.amount, code) : 0;
+        const cnyNote = cnyVal > 0 ? `<div class="text-xs text-gray-400 text-right">≈ ¥${cnyVal.toFixed(2)}</div>` : '';
+        const hasUrl = typeof s.manageUrl === 'string' && /^https?:\/\//i.test(s.manageUrl.trim());
+        const linkBadge = hasUrl
+          ? `<a href="${escapeHtml(s.manageUrl.trim())}" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-600 hover:underline"><i class="fas fa-external-link-alt mr-0.5"></i>管理</a>`
+          : '';
+        return `
+          <div class="list-item">
+            <div class="list-item-content">
+              <div class="list-item-name">${escapeHtml(s.name)}</div>
+              <div class="list-item-meta">
+                <span><i class="fas fa-clock"></i> ${escapeHtml(formatDateOnly(s.renewalDate, latestDisplayTz))}</span>
+                <span style="color:#f59e0b;font-weight:600">${escapeHtml(daysText)}</span>
+                ${s.customType ? `<span class="list-item-badge">${escapeHtml(s.customType)}</span>` : ''}
+                ${linkBadge}
+              </div>
+            </div>
+            <div>
+              <div class="list-item-amount">${escapeHtml(getSymbol(s.currency))}${(Number(s.amount) || 0).toFixed(2)}</div>
+              ${cnyNote}
+            </div>
+          </div>
+        `;
+      }).join('');
+      ur.innerHTML = summaryHtml + itemsHtml;
+    }
+
+    document.querySelectorAll('#upcomingWindowTabs .window-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const days = Number(btn.getAttribute('data-days')) || 7;
+        selectedUpcomingDays = days;
+        document.querySelectorAll('#upcomingWindowTabs .window-tab').forEach(b => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderUpcomingRenewals();
+      });
+    });
 
     function renderSchedulerHistory() {
       const schedulerHistoryEl = document.getElementById('schedulerStatusHistory');
@@ -544,25 +629,13 @@
         </div>
       `).join('');
 
-      const ur = document.getElementById('upcomingRenewals');
-      ur.innerHTML = data.upcomingRenewals.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">✅</div><div class="empty-state-text">未来7天内没有即将续费的订阅</div></div>' :
-      data.upcomingRenewals.map(s => {
-        const days = Number(s.daysUntilRenewal) || 0;
-        const daysText = days <= 0 ? '今天到期' : `${days} 天后`;
-        return `
-        <div class="list-item">
-          <div class="list-item-content">
-            <div class="list-item-name">${escapeHtml(s.name)}</div>
-            <div class="list-item-meta">
-              <span><i class="fas fa-clock"></i> ${escapeHtml(formatDateOnly(s.renewalDate, displayTz))}</span>
-              <span style="color:#f59e0b;font-weight:600">${escapeHtml(daysText)}</span>
-              ${s.customType ? `<span class="list-item-badge">${escapeHtml(s.customType)}</span>` : ''}
-            </div>
-          </div>
-          <div class="list-item-amount">${escapeHtml(getSymbol(s.currency))}${(Number(s.amount) || 0).toFixed(2)}</div>
-        </div>
-      `;
-      }).join('');
+      if (data.rates && typeof data.rates === 'object') {
+        latestRates = { ...latestRates, ...data.rates, CNY: 1 };
+      }
+      latestUpcoming90 = Array.isArray(data.upcomingRenewals90)
+        ? data.upcomingRenewals90
+        : (Array.isArray(data.upcomingRenewals) ? data.upcomingRenewals : []);
+      renderUpcomingRenewals();
 
       const et = document.getElementById('expenseByType');
       et.innerHTML = data.expenseByType.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">暂无支出数据</div></div>' :

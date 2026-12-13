@@ -108,7 +108,8 @@ async function handleDashboardStats(env, config) {
     const yearlyExpense = calculateYearlyExpense(subscriptions, timezone, rates);
     const recurringCost = calculateRecurringCost(subscriptions, rates);
     const recentPayments = getRecentPayments(subscriptions, timezone);
-    const upcomingRenewals = getUpcomingRenewals(subscriptions, timezone);
+    const upcomingRenewals90 = getUpcomingRenewals(subscriptions, timezone, 90);
+    const upcomingRenewals = upcomingRenewals90.filter((item) => item.daysUntilRenewal <= 7);
     const expenseByType = getExpenseByType(subscriptions, timezone, rates);
     const expenseByCategory = getExpenseByCategory(subscriptions, timezone, rates);
 
@@ -136,6 +137,8 @@ async function handleDashboardStats(env, config) {
           },
           recentPayments,
           upcomingRenewals,
+          upcomingRenewals90,
+          rates,
           expenseByType,
           expenseByCategory,
           schedulerStatus,

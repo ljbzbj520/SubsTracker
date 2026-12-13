@@ -170,10 +170,16 @@ describe('adminPage 回归检查', () => {
     expect(adminPage).toContain('m-sub-card');
     expect(adminPage).toContain('m-more-toggle');
     expect(adminPage).toContain('class="mobile-bottom-nav"');
+    expect(adminPage).toContain('id="filteredSummaryBar"');
+    expect(adminPage).toContain('id="sortOrder"');
+    expect(adminPage).toContain('id="manageUrl"');
     expect(dashboardPage()).toContain('id="hideSkippedLogs"');
+    expect(dashboardPage()).toContain('id="upcomingWindowTabs"');
     expect(dashboardPage()).toContain('class="mobile-bottom-nav"');
     expect(notifyLogsPage).toContain('id="mobileLogsList"');
     expect(notifyLogsPage).toContain('class="mobile-bottom-nav"');
     expect(configPage).toContain('class="mobile-bottom-nav"');
+    expect(configPage).toContain('id="monthlyReportEnabled"');
+    expect(configPage).toContain('id="calendarToken"');
   });
 });

@@ -123,9 +123,12 @@ function formatNotificationContent(subscriptions, config) {
 ${reminderText}
 到期状态: ${statusText}`;
 
-    let finalContent = sub.notes ? 
-      subscriptionContent + `\n备注: ${sub.notes}` : 
-      subscriptionContent;
+    let finalContent = sub.notes
+      ? subscriptionContent + `\n备注: ${sub.notes}`
+      : subscriptionContent;
+    if (sub.manageUrl) {
+      finalContent += `\n管理链接: ${sub.manageUrl}`;
+    }
 
     content += finalContent + '\n\n';
   }

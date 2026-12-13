@@ -18,7 +18,8 @@ const SECRET_FIELDS = [
   'SERVERCHAN_SENDKEY',
   'PUSHPLUS_TOKEN',
   'NTFY_TOKEN',
-  'WPUSH_APIKEY'
+  'WPUSH_APIKEY',
+  'CALENDAR_TOKEN'
 ];
 
 function isConfiguredSecret(value) {
@@ -201,6 +202,10 @@ async function handleUpdateConfig(request, env) {
       TIMEZONE: nextTimezone,
 
       THIRD_PARTY_API_TOKEN: mergeSecretField(config, newConfig, 'THIRD_PARTY_API_TOKEN', clearSecretFields),
+      CALENDAR_TOKEN: mergeSecretField(config, newConfig, 'CALENDAR_TOKEN', clearSecretFields),
+      MONTHLY_REPORT_ENABLED: newConfig.MONTHLY_REPORT_ENABLED !== undefined
+        ? newConfig.MONTHLY_REPORT_ENABLED === true
+        : config.MONTHLY_REPORT_ENABLED === true,
 
       DEBUG_LOGS: newConfig.DEBUG_LOGS !== undefined ? newConfig.DEBUG_LOGS === true : config.DEBUG_LOGS === true,
       PAYMENT_HISTORY_LIMIT: paymentHistoryLimit

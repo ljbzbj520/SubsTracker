@@ -41,7 +41,9 @@ const DEFAULT_CONFIG = {
   NTFY_TOKEN: '',
   WPUSH_APIKEY: '',
   WPUSH_CHANNEL: '',
-  WPUSH_TOPIC_CODE: ''
+  WPUSH_TOPIC_CODE: '',
+  CALENDAR_TOKEN: '',
+  MONTHLY_REPORT_ENABLED: false
 };
 
 async function getConfig(env) {

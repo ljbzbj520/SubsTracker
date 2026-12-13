@@ -46,10 +46,95 @@ import { formatNotificationContent } from './notify/reminder.js';
 import { dispatch } from './notify/dispatch.js';
 import { shouldFire } from './notify/reminder-engine.js';
 import { lunarCalendar, lunarBiz } from '../core/lunar.js';
+import { getDynamicRates, convertToCNY, calculateRecurringCost } from '../core/currency.js';
+import { formatAmount } from '../core/currency-format.js';
 
 const DEDUPE_TTL_SEC = 60 * 60 * 48; // 48h
 const LAST_FIRE_TTL_SEC = 60 * 60 * 24 * 60; // 60 天
+const MONTHLY_REPORT_TTL_SEC = 60 * 60 * 24 * 45; // 45 天
 const VALID_PERIOD_UNITS = new Set(['day', 'month', 'year']);
+
+/**
+ * 每月 1 号在允许通知窗口内发送本月账单汇总（带月级去重，每月仅发 1 次）。
+ * @param {{ SUBSCRIPTIONS_KV: KVNamespace }} env
+ * @param {any} config
+ * @param {Array<any>} subscriptions
+ * @param {any} now
+ * @returns {Promise<{ sent: boolean, reason?: string }>}
+ */
+export async function maybeSendMonthlyReport(env, config, subscriptions, now) {
+  if (!config || config.MONTHLY_REPORT_ENABLED !== true) {
+    return { sent: false, reason: 'disabled' };
+  }
+  const timezone = config.TIMEZONE || 'Asia/Shanghai';
+  const parts = getTimezoneDateParts(now.utc || now, timezone);
+  if (parts.day !== 1) {
+    return { sent: false, reason: 'not_first_day' };
+  }
+
+  const ym = `${parts.year}${String(parts.month).padStart(2, '0')}`;
+  const dedupeKey = `monthly_report_sent:${ym}`;
+  const already = await env.SUBSCRIPTIONS_KV.get(dedupeKey);
+  if (already) {
+    return { sent: false, reason: 'deduped' };
+  }
+
+  const rates = await getDynamicRates(env);
+  const activeSubs = (Array.isArray(subscriptions) ? subscriptions : []).filter((s) => s && s.isActive !== false);
+  const dueThisMonth = activeSubs
+    .filter((sub) => {
+      if (!sub.expiryDate) return false;
+      const d = new Date(sub.expiryDate);
+      if (Number.isNaN(d.getTime())) return false;
+      const p = getTimezoneDateParts(d, timezone);
+      return p.year === parts.year && p.month === parts.month;
+    })
+    .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
+
+  let dueTotalCny = 0;
+  const itemLines = dueThisMonth.map((sub) => {
+    const p = getTimezoneDateParts(new Date(sub.expiryDate), timezone);
+    const dayStr = `${String(p.month).padStart(2, '0')}/${String(p.day).padStart(2, '0')}`;
+    const amtText = formatAmount(sub.amount, sub.currency || 'CNY') || '未设金额';
+    const cny = convertToCNY(sub.amount, sub.currency || 'CNY', rates);
+    dueTotalCny += cny;
+    const cnyHint =
+      cny > 0 && String(sub.currency || 'CNY').toUpperCase() !== 'CNY'
+        ? ` (≈ ¥${cny.toFixed(2)})`
+        : '';
+    return `• ${dayStr} **${sub.name}** — ${amtText}${cnyHint}`;
+  });
+
+  const recurring = calculateRecurringCost(activeSubs, rates);
+  const title = `📊 ${parts.year}年${String(parts.month).padStart(2, '0')}月 订阅账单月报`;
+  const lines = [
+    `**本月预计到期（${dueThisMonth.length} 项）**`,
+    itemLines.length > 0 ? itemLines.join('\n') : '• 本月暂无到期订阅',
+    '',
+    `**本月待扣款合计**：约 ¥${dueTotalCny.toFixed(2)} CNY`,
+    `**全量固定开销（${recurring.countedCount} 项活跃）**：月均 ¥${recurring.monthlyEquivalent.toFixed(2)} / 年均 ¥${recurring.yearlyEquivalent.toFixed(2)}`
+  ];
+
+  const res = await dispatch(
+    { title, content: lines.join('\n') },
+    config,
+    {
+      env,
+      subId: 'monthly-report',
+      ruleId: 'monthly-report',
+      logPrefix: '[月度账单]',
+      metadata: { month: ym, dueCount: dueThisMonth.length }
+    }
+  );
+
+  if (res.successCount > 0) {
+    await env.SUBSCRIPTIONS_KV.put(dedupeKey, new Date().toISOString(), {
+      expirationTtl: MONTHLY_REPORT_TTL_SEC
+    });
+    return { sent: true };
+  }
+  return { sent: false, reason: 'dispatch_failed' };
+}
 
 /**
  * 日级规则（before_expiry/days、on_expiry）按本地日期去重；小时级与 after_expiry 按本地小时。
@@ -244,7 +329,18 @@ export async function checkExpiringSubscriptions(env) {
       }
     }
 
+    // 若开启了每月 1 号账单月报，在允许通知窗口内尝试推送（独立去重，不干扰常规提醒）
+    let monthlyReportResult = null;
+    if (config.MONTHLY_REPORT_ENABLED === true) {
+      try {
+        monthlyReportResult = await maybeSendMonthlyReport(env, config, subscriptions, now);
+      } catch (err) {
+        console.error('[月度账单] 推送异常:', err);
+      }
+    }
+
     if (ready.length === 0) {
+      const monthlySent = monthlyReportResult && monthlyReportResult.sent ? 1 : 0;
       const entry = await schedulerLogsRepo.writeLog(env, {
         startedAt: startedAtIso,
         finishedAt: new Date().toISOString(),
@@ -255,13 +351,15 @@ export async function checkExpiringSubscriptions(env) {
         checkedCount: activeCount,
         matchedCount,
         dedupedCount,
-        sentCount: 0,
+        sentCount: monthlySent,
         autoRenewedCount,
-        status: matchedCount > 0 ? 'skipped' : 'ok',
+        status: monthlySent > 0 ? 'ok' : (matchedCount > 0 ? 'skipped' : 'ok'),
         reason:
-          matchedCount > 0
-            ? `命中 ${matchedCount} 条规则但全部在去重窗口内（跳过 ${dedupedCount}）`
-            : '本次未命中任何提醒规则'
+          monthlySent > 0
+            ? '已发送本月账单月报（无其他待发到期提醒）'
+            : matchedCount > 0
+              ? `命中 ${matchedCount} 条规则但全部在去重窗口内（跳过 ${dedupedCount}）`
+              : '本次未命中任何提醒规则'
       });
       return entry;
     }

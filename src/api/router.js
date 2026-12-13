@@ -6,6 +6,8 @@ import { handleSubscriptions } from './handlers/subscriptions.js';
 import { getConfig } from '../data/config.js';
 import { handleTestNotification } from './handlers/test-notification.js';
 import { handleExtraRoutes } from "./handlers/extras.js";
+import { handleCalendarIcs } from './handlers/calendar.js';
+import { getDynamicRates } from '../core/currency.js';
 
 async function handleApiRequest(request, env) {
   const url = new URL(request.url);
@@ -28,6 +30,11 @@ async function handleApiRequest(request, env) {
     if (thirdPartyResponse) return thirdPartyResponse;
   }
 
+  // 私有日历订阅源 (.ics) 使用独立 CALENDAR_TOKEN 鉴权
+  if (path === '/calendar.ics' && method === 'GET') {
+    return handleCalendarIcs(request, env, config, url);
+  }
+
   const { user } = await getUserFromRequest(request, env, config);
   if (!user) {
     return new Response(
@@ -43,6 +50,14 @@ async function handleApiRequest(request, env) {
 
   if (path === '/dashboard/stats' && method === 'GET') {
     return handleDashboardStats(env, config);
+  }
+
+  if (path === '/rates' && method === 'GET') {
+    const rates = await getDynamicRates(env);
+    return new Response(
+      JSON.stringify({ success: true, rates }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   }
 
   if (path === '/test-notification' && method === 'POST') {
