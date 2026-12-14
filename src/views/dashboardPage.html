@@ -8,95 +8,194 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources}  <style>
-    .stat-card{background:white;border-radius:16px;padding:1.35rem;border:1px solid rgba(15,23,42,0.06);box-shadow:0 2px 10px rgba(15,23,42,0.04);transition:transform 0.2s,box-shadow 0.2s}
-    .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,0.08)}
-    .stat-card-header{color:#6b7280;font-size:0.875rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem}
-    .stat-card-value{font-size:2rem;font-weight:700;color:#1f2937;margin-bottom:0.25rem}
-    .stat-card-subtitle{color:#9ca3af;font-size:0.875rem}
-    .stat-card-trend{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.875rem;margin-top:0.5rem;padding:0.25rem 0.5rem;border-radius:6px}
-    .stat-card-trend.up{color:#10b981;background:#d1fae5}
-    .stat-card-trend.down{color:#ef4444;background:#fee2e2}
-    .stat-card-trend.flat{color:#6b7280;background:#f3f4f6}
-    .list-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border-radius:8px;transition:background 0.2s}
-    .list-item:hover{background:#f9fafb}
-    .list-item:not(:last-child){border-bottom:1px solid #f3f4f6}
-    .list-item-content{flex:1;min-width:0}
-    .list-item-name{font-weight:600;color:#1f2937;margin-bottom:0.25rem;word-break:break-word}
-    .list-item-meta{display:flex;align-items:center;gap:0.75rem;font-size:0.875rem;color:#6b7280;flex-wrap:wrap}
-    .list-item-amount{font-size:1.125rem;font-weight:700;color:#10b981;flex-shrink:0;white-space:nowrap}
-    .list-item-badge{display:inline-block;padding:0.25rem 0.75rem;border-radius:12px;font-size:0.75rem;font-weight:500;background:#e0e7ff;color:#4f46e5}
-    .ranking-item{margin-bottom:1rem}
-    .ranking-item-header{display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
-    .ranking-item-name{font-weight:600;color:#1f2937;min-width:0;word-break:break-word}
-    .ranking-item-value{display:flex;align-items:center;gap:0.5rem;font-size:0.875rem;flex-shrink:0;white-space:nowrap}
-    .ranking-item-amount{font-weight:700;color:#1f2937}
-    .ranking-item-percentage{color:#10b981}
-    .ranking-progress{width:100%;height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden}
-    .ranking-progress-bar{height:100%;border-radius:4px;transition:width 0.6s ease}
-    .ranking-progress-bar.color-1{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
-    .ranking-progress-bar.color-2{background:linear-gradient(90deg,#10b981,#059669)}
-    .ranking-progress-bar.color-3{background:linear-gradient(90deg,#f59e0b,#d97706)}
-    .ranking-progress-bar.color-4{background:linear-gradient(90deg,#ef4444,#dc2626)}
-    .ranking-progress-bar.color-5{background:linear-gradient(90deg,#8b5cf6,#7c3aed)}
-    .empty-state{text-align:center;padding:3rem 1rem;color:#9ca3af}
-    .empty-state-icon{font-size:3rem;margin-bottom:1rem;opacity:0.5}
-    .empty-state-text{font-size:0.875rem}
-    /* === Dashboard 暗黑模式修复 === */
-    html.dark .stat-card {
-      background: #1f2937; /* 深色卡片背景 */
-      border-color: #374151;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    .stat-card {
+      background: var(--stripe-canvas);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--stripe-hairline);
+      box-shadow: var(--stripe-shadow-1);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    html.dark .stat-card-header { color: #9ca3af; }
-    html.dark .stat-card-value { color: #f3f4f6; } /* 白色文字 */
-    html.dark .stat-card-subtitle { color: #9ca3af; }
-    html.dark .stat-card-trend.flat { background: #374151; color: #9ca3af; }
-    html.dark .stat-card-trend.up { background: rgba(16, 185, 129, 0.2); }
-    html.dark .stat-card-trend.down { background: rgba(239, 68, 68, 0.2); }
-    html.dark .list-item:hover { background: #374151; }
-    html.dark .list-item:not(:last-child) { border-bottom-color: #374151; }
-    html.dark .list-item-name { color: #f3f4f6; } /* 列表项名称变白 */
-    html.dark .list-item-meta { color: #9ca3af; }
-    html.dark .list-item-badge { background: #3730a3; color: #c7d2fe; }
-    html.dark .ranking-item-name { color: #f3f4f6; } /* 排行榜名称变白 */
-    html.dark .ranking-item-amount { color: #e5e7eb; } /* 金额变白 */
-    html.dark .ranking-progress { background: #374151; }
-    /* 修复右上角标签与状态徽章在暗黑模式下的对比度 */
-    html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.2) !important; color: #a5b4fc !important; }
-    html.dark .text-indigo-800 { color: #c7d2fe !important; }
-    html.dark .bg-green-100 { background-color: rgba(16, 185, 129, 0.2) !important; }
-    html.dark .text-green-700 { color: #6ee7b7 !important; }
-    html.dark .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.2) !important; }
-    html.dark .text-yellow-700 { color: #fcd34d !important; }
-    html.dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.2) !important; }
-    html.dark .text-red-700 { color: #fca5a5 !important; }
-    html.dark .border-gray-100 { border-color: #374151 !important; }
-    html.dark #refreshBtn:hover { background-color: rgba(99, 102, 241, 0.15) !important; }
-    .loading-skeleton{background:linear-gradient(90deg,#f3f4f6 25%,#e5e7eb 50%,#f3f4f6 75%);background-size:200% 100%;animation:loading 1.5s infinite;height:100px;border-radius:8px}
-    /* 暗黑模式骨架屏 */
-    html.dark .loading-skeleton { background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%); }
-    @keyframes loading{0%{background-position:200% 0}100%{background-position:-200% 0}}
-    .stat-card-highlight{border:1px solid rgba(99,102,241,0.22);background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%)}
-    html.dark .stat-card-highlight{border-color:rgba(129,140,248,0.35);background:linear-gradient(135deg,#1f2937 0%,#262742 100%)}
-    .stat-card-value{font-variant-numeric:tabular-nums}
-    .window-tabs{display:inline-flex;align-items:center;background:#f3f4f6;padding:3px;border-radius:9999px;gap:2px}
-    .window-tab{font-size:12px;font-weight:600;padding:3px 10px;border-radius:9999px;color:#6b7280;background:transparent;border:none;cursor:pointer;transition:all 0.15s ease}
-    .window-tab.active{background:#ffffff;color:#4f46e5;box-shadow:0 1px 3px rgba(15,23,42,0.12)}
-    .upcoming-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:#f8fafc;border:1px solid #f1f5f9;font-size:12px;color:#4b5563;font-variant-numeric:tabular-nums}
-    .upcoming-summary strong{color:#4f46e5;font-size:13px}
-    html.dark .window-tabs{background:#111827}
-    html.dark .window-tab{color:#9ca3af}
-    html.dark .window-tab.active{background:#374151;color:#c7d2fe}
-    html.dark .upcoming-summary{background:rgba(17,24,39,0.65);border-color:#374151;color:#d1d5db}
-    html.dark .upcoming-summary strong{color:#a5b4fc}
+    .stat-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--stripe-shadow-2);
+    }
+    .stat-card-header {
+      color: var(--stripe-ink-mute);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-card-value {
+      font-size: 1.85rem;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--stripe-ink);
+      margin-bottom: 0.35rem;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum", "ss01";
+    }
+    .stat-card-subtitle {
+      color: var(--stripe-ink-mute);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 9999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card-trend.up { color: var(--stripe-emerald); background: var(--stripe-emerald-soft); }
+    .stat-card-trend.down { color: var(--stripe-ruby); background: var(--stripe-ruby-soft); }
+    .stat-card-trend.flat { color: var(--stripe-ink-mute); background: var(--stripe-canvas-soft); }
+
+    /* Stripe Featured Deep-Navy 主指标卡（card-pricing-featured） */
+    .stat-card-highlight {
+      background: linear-gradient(145deg, #1c1e54 0%, #101d3b 100%) !important;
+      border: 1px solid rgba(102, 94, 253, 0.36) !important;
+      box-shadow: 0 10px 26px rgba(28, 30, 84, 0.22) !important;
+    }
+    .stat-card-highlight .stat-card-header { color: rgba(255, 255, 255, 0.74) !important; }
+    .stat-card-highlight .stat-card-value { color: #ffffff !important; }
+    .stat-card-highlight .stat-card-subtitle { color: #c4c3ff !important; }
+
+    .stripe-panel {
+      background: var(--stripe-canvas);
+      border-radius: 12px;
+      border: 1px solid var(--stripe-hairline);
+      box-shadow: var(--stripe-shadow-1);
+      overflow: hidden;
+    }
+    .stripe-panel-header {
+      border-bottom: 1px solid var(--stripe-hairline);
+    }
+    .stripe-soft-badge {
+      padding: 3px 10px;
+      background: var(--stripe-primary-subdued);
+      color: var(--stripe-primary-deep);
+      font-size: 11.5px;
+      font-weight: 500;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    html.dark .stripe-soft-badge { color: #c4b5fd; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0.65rem;
+      border-radius: 8px;
+      transition: background-color 0.16s ease;
+    }
+    .list-item:hover { background: var(--stripe-canvas-soft); }
+    .list-item:not(:last-child) { border-bottom: 1px solid var(--stripe-hairline); }
+    .list-item-content { flex: 1; min-width: 0; }
+    .list-item-name { font-weight: 500; color: var(--stripe-ink); margin-bottom: 0.2rem; word-break: break-word; font-size: 0.92rem; }
+    .list-item-meta { display: flex; align-items: center; gap: 0.65rem; font-size: 0.78rem; color: var(--stripe-ink-mute); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+    .list-item-amount { font-size: 1rem; font-weight: 500; color: var(--stripe-ink); flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "ss01"; letter-spacing: -0.02em; }
+    .list-item-badge { display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 500; background: var(--stripe-primary-subdued); color: var(--stripe-primary-deep); }
+
+    .ranking-item { margin-bottom: 1rem; }
+    .ranking-item:last-child { margin-bottom: 0; }
+    .ranking-item-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.45rem; }
+    .ranking-item-name { font-weight: 500; font-size: 0.86rem; color: var(--stripe-ink-2); min-width: 0; word-break: break-word; }
+    .ranking-item-value { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ranking-item-amount { font-weight: 500; color: var(--stripe-ink); }
+    .ranking-item-percentage { color: var(--stripe-ink-mute); }
+    .ranking-progress { width: 100%; height: 6px; background: var(--stripe-canvas-soft); border-radius: 9999px; overflow: hidden; }
+    .ranking-progress-bar { height: 100%; border-radius: 9999px; transition: width 0.55s ease; }
+    .ranking-progress-bar.color-1 { background: #533afd; }
+    .ranking-progress-bar.color-2 { background: #665efd; }
+    .ranking-progress-bar.color-3 { background: #ea2261; }
+    .ranking-progress-bar.color-4 { background: #9b6829; }
+    .ranking-progress-bar.color-5 { background: #0e8a5f; }
+
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--stripe-ink-mute); }
+    .empty-state-icon { font-size: 2.4rem; margin-bottom: 0.75rem; opacity: 0.55; }
+    .empty-state-text { font-size: 0.85rem; }
+
+    /* Stripe 7/30/90 天窗口胶囊与暖奶油汇总条 */
+    .window-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--stripe-canvas-soft);
+      border: 1px solid var(--stripe-hairline);
+      padding: 2px;
+      border-radius: 9999px;
+      gap: 2px;
+    }
+    .window-tab {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      color: var(--stripe-ink-mute);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .window-tab.active {
+      background: var(--stripe-canvas);
+      color: var(--stripe-primary);
+      box-shadow: 0 1px 2px rgba(0, 55, 112, 0.08);
+    }
+    .upcoming-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      background: var(--stripe-canvas-cream);
+      border: 1px solid rgba(155, 104, 41, 0.18);
+      font-size: 12.5px;
+      color: var(--stripe-ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .upcoming-summary strong { color: var(--stripe-ink); font-size: 13.5px; font-weight: 600; }
+
+    .loading-skeleton {
+      background: linear-gradient(90deg, #eef2f7 25%, #e3e8ee 50%, #eef2f7 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      height: 100px;
+      border-radius: 10px;
+    }
+    @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Dashboard 深海蓝暗黑细节 */
+    html.dark .list-item:hover { background: #162640; }
+    html.dark .list-item-badge { background: rgba(108, 92, 255, 0.22); color: #c4b5fd; }
+    html.dark .ranking-progress { background: #162640; }
+    html.dark .window-tabs { background: #0d1828; border-color: var(--dark-border); }
+    html.dark .window-tab.active { background: #1c2f4d; color: #c4b5fd; }
+    html.dark .upcoming-summary { background: rgba(226, 168, 86, 0.12); border-color: rgba(226, 168, 86, 0.24); color: #e2e8f0; }
+    html.dark .upcoming-summary strong { color: #f6d38b; }
+
     @media (max-width: 767px) {
-      .stat-card{padding:0.95rem 0.9rem;border-radius:14px}
-      .stat-card-header{font-size:0.75rem;margin-bottom:0.3rem}
-      .stat-card-value{font-size:1.35rem;line-height:1.25}
-      .stat-card-subtitle{font-size:0.72rem;line-height:1.35}
-      .stat-card-trend{font-size:0.72rem;margin-top:0.35rem;padding:0.15rem 0.45rem}
-      .list-item{padding:0.75rem 0.25rem}
-      .list-item-amount{font-size:0.95rem}
+      .stat-card { padding: 0.9rem 0.85rem; border-radius: 12px; }
+      .stat-card-header { font-size: 0.72rem; margin-bottom: 0.35rem; }
+      .stat-card-value { font-size: 1.35rem; line-height: 1.2; }
+      .stat-card-subtitle { font-size: 0.71rem; line-height: 1.35; }
+      .stat-card-trend { font-size: 0.7rem; margin-top: 0.35rem; padding: 0.14rem 0.45rem; }
+      .list-item { padding: 0.72rem 0.25rem; }
+      .list-item-amount { font-size: 0.92rem; }
     }
   </style>
 </head>
@@ -161,28 +260,29 @@
   </nav>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8">
-    <div class="flex items-center justify-between mb-4 md:mb-6">
+    <div class="flex items-end justify-between mb-5 md:mb-6 gap-3">
       <div>
-        <h2 class="text-xl md:text-2xl font-bold text-gray-800">📊 仪表盘</h2>
-        <p class="hidden md:block text-sm text-gray-500 mt-1">订阅费用和活动概览（统计金额已折合为 CNY）</p>
+        <div class="stripe-eyebrow">Financial Overview</div>
+        <h2 class="text-2xl md:text-3xl stripe-page-title">仪表盘</h2>
+        <p class="hidden md:block text-xs text-gray-500 mt-1">订阅费用和活动概览（所有外币均已按汇率折合为 CNY）</p>
       </div>
-      <button id="refreshBtn" onclick="manualRefresh()" class="text-xs md:text-sm text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg bg-indigo-50 md:bg-transparent hover:bg-indigo-50 transition font-medium">
-        <i class="fas fa-sync-alt mr-1"></i>刷新
+      <button id="refreshBtn" onclick="manualRefresh()" class="btn-secondary text-xs md:text-sm px-3.5 py-2 font-medium flex-shrink-0">
+        <i class="fas fa-sync-alt mr-1.5"></i>刷新数据
       </button>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-5 md:mb-6" id="statsGrid">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6" id="statsGrid">
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+    <div class="stripe-panel mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <i class="fas fa-clock text-yellow-500"></i>
-          <h3 class="text-base md:text-lg font-semibold text-gray-900">即将续费</h3>
+          <i class="fas fa-clock text-indigo-600 text-sm"></i>
+          <h3 class="text-base font-medium text-gray-900">即将续费</h3>
         </div>
         <div id="upcomingWindowTabs" class="window-tabs" role="tablist" aria-label="续费时间窗口">
           <button type="button" class="window-tab active" data-days="7">7天</button>
@@ -195,13 +295,13 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+    <div class="stripe-panel mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <i class="fas fa-calendar-check text-blue-500"></i>
-          <h3 class="text-base md:text-lg font-semibold text-gray-900">最近支付</h3>
+          <i class="fas fa-calendar-check text-indigo-600 text-sm"></i>
+          <h3 class="text-base font-medium text-gray-900">最近支付</h3>
         </div>
-        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">过去7天</span>
+        <span class="stripe-soft-badge">过去 7 天</span>
       </div>
       <div class="p-4 md:p-6" id="recentPayments">
         <div class="loading-skeleton"></div>
@@ -209,26 +309,26 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-5 md:mb-6">
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+      <div class="stripe-panel">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <i class="fas fa-chart-bar text-purple-500"></i>
-            <h3 class="text-base md:text-lg font-semibold text-gray-900">按类型支出排行</h3>
+            <i class="fas fa-chart-bar text-indigo-600 text-sm"></i>
+            <h3 class="text-base font-medium text-gray-900">按类型支出排行</h3>
           </div>
-          <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
+          <span class="stripe-soft-badge">年度 · CNY</span>
         </div>
         <div class="p-4 md:p-6" id="expenseByType">
           <div class="loading-skeleton"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+      <div class="stripe-panel">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
-            <i class="fas fa-folder text-green-500"></i>
-            <h3 class="text-base md:text-lg font-semibold text-gray-900">按分类支出统计</h3>
+            <i class="fas fa-folder text-indigo-600 text-sm"></i>
+            <h3 class="text-base font-medium text-gray-900">按分类支出统计</h3>
           </div>
-          <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
+          <span class="stripe-soft-badge">年度 · CNY</span>
         </div>
         <div class="p-4 md:p-6" id="expenseByCategory">
           <div class="loading-skeleton"></div>
@@ -236,24 +336,24 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+    <div class="stripe-panel mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <i class="fas fa-history text-indigo-500"></i>
-          <h3 class="text-base md:text-lg font-semibold text-gray-900">自动提醒任务状态</h3>
+          <i class="fas fa-history text-indigo-600 text-sm"></i>
+          <h3 class="text-base font-medium text-gray-900">自动提醒任务状态</h3>
         </div>
-        <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">Cron 可观测性</span>
+        <span class="stripe-soft-badge">Cron 可观测性</span>
       </div>
       <div class="p-4 md:p-6" id="schedulerStatus">
         <div class="loading-skeleton"></div>
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+    <div class="stripe-panel">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <i class="fas fa-stream text-indigo-500"></i>
-          <h3 class="text-base md:text-lg font-semibold text-gray-900">自动提醒任务历史</h3>
+          <i class="fas fa-stream text-indigo-600 text-sm"></i>
+          <h3 class="text-base font-medium text-gray-900">自动提醒任务历史</h3>
           <span id="schedulerHistoryCount" class="text-xs text-gray-500"></span>
         </div>
         <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none">
@@ -589,12 +689,12 @@
       const trendIcon = trendDir === 'up' ? 'up' : trendDir === 'down' ? 'down' : 'right';
       document.getElementById('statsGrid').innerHTML=`
         <div class="stat-card stat-card-highlight">
-          <div class="stat-card-header">摊销月均 (CNY)</div>
-          <div class="stat-card-value text-indigo-600">¥${(Number(recurring.monthlyEquivalent) || 0).toFixed(2)}</div>
+          <div class="stat-card-header"><span>摊销月均 (CNY)</span><span style="width:7px;height:7px;border-radius:9999px;background:#b9b9f9;display:inline-block;"></span></div>
+          <div class="stat-card-value">¥${(Number(recurring.monthlyEquivalent) || 0).toFixed(2)}</div>
           <div class="stat-card-subtitle">折合年均 ¥${(Number(recurring.yearlyEquivalent) || 0).toFixed(2)} · 计入 ${Number(recurring.countedCount) || 0} 项</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-header">本月实付 (CNY)</div>
+          <div class="stat-card-header"><span>本月实付 (CNY)</span><span style="width:7px;height:7px;border-radius:9999px;background:var(--stripe-primary);display:inline-block;"></span></div>
           <div class="stat-card-value">¥${(Number(data.monthlyExpense.amount) || 0).toFixed(2)}</div>
           <div class="stat-card-subtitle">较上月实付</div>
           <div class="stat-card-trend ${trendDir}">
@@ -603,12 +703,12 @@
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-header">年度实付 (CNY)</div>
+          <div class="stat-card-header"><span>年度实付 (CNY)</span><span style="width:7px;height:7px;border-radius:9999px;background:var(--stripe-lemon);display:inline-block;"></span></div>
           <div class="stat-card-value">¥${(Number(data.yearlyExpense.amount) || 0).toFixed(2)}</div>
           <div class="stat-card-subtitle">年内月均: ¥${(Number(data.yearlyExpense.monthlyAverage) || 0).toFixed(2)}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-header">活跃订阅</div>
+          <div class="stat-card-header"><span>活跃订阅</span><span style="width:7px;height:7px;border-radius:9999px;background:var(--stripe-emerald);display:inline-block;"></span></div>
           <div class="stat-card-value">${Number(data.activeSubscriptions.active) || 0}</div>
           <div class="stat-card-subtitle">总订阅数: ${Number(data.activeSubscriptions.total) || 0}</div>
           ${data.activeSubscriptions.expiringSoon>0?`<div class="stat-card-trend down"><i class="fas fa-exclamation-circle"></i>${Number(data.activeSubscriptions.expiringSoon) || 0} 即将到期</div>`:''}
@@ -712,7 +812,7 @@
       try {
         await loadDashboardData();
       } finally {
-        btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>刷新';
+        btn.innerHTML = '<i class="fas fa-sync-alt mr-1.5"></i>刷新数据';
         btn.disabled = false;
       }
     }

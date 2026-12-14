@@ -9,51 +9,67 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources} <style>
-    
     #toast-container {
       position: fixed; top: 20px; right: 20px; z-index: 10000;
       display: flex; flex-direction: column; gap: 8px; max-width: 380px;
     }
     .toast {
-      padding: 12px 36px 12px 16px; border-radius: 8px; position: relative;
-      color: white; font-weight: 500; transform: translateX(400px);
-      transition: all 0.3s ease-in-out; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      padding: 11px 36px 11px 16px; border-radius: 10px; position: relative;
+      color: white; font-size: 13px; font-weight: 500; transform: translateX(400px);
+      transition: all 0.28s ease; box-shadow: var(--stripe-shadow-2);
     }
     .toast .toast-close {
-      position: absolute; top: 8px; right: 10px; cursor: pointer;
-      opacity: 0.7; font-size: 14px; line-height: 1;
+      position: absolute; top: 9px; right: 11px; cursor: pointer;
+      opacity: 0.75; font-size: 13px; line-height: 1;
     }
     .toast .toast-close:hover { opacity: 1; }
     .toast.show { transform: translateX(0); }
-    .toast.success { background-color: #10b981; }
-    .toast.error { background-color: #ef4444; }
-    .toast.info { background-color: #3b82f6; }
-    .toast.warning { background-color: #f59e0b; }
+    .toast.success { background-color: #0e8a5f; }
+    .toast.error { background-color: #ea2261; }
+    .toast.info { background-color: #0d253d; }
+    .toast.warning { background-color: #9b6829; }
     html.dark .toast {
       color: #f9fafb;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--stripe-shadow-2);
     }
-    html.dark .toast.success { background-color: #059669; }
-    html.dark .toast.error { background-color: #dc2626; }
-    html.dark .toast.info { background-color: #2563eb; }
-    html.dark .toast.warning { background-color: #d97706; }
-    html.dark #floatingSaveBar { background-color: #1f2937; border-color: #374151; }
-    html.dark #floatingSaveBar span { color: #d1d5db; }
-    
-    .config-section { 
-      border: 1px solid #e5e7eb; 
-      border-radius: 14px; 
-      padding: 16px; 
-      margin-bottom: 18px; 
-      transition: border-color 0.2s ease, opacity 0.2s ease;
+    html.dark .toast.success { background-color: #0f766e; }
+    html.dark .toast.error { background-color: #be123c; }
+    html.dark .toast.info { background-color: #1c1e54; }
+    html.dark .toast.warning { background-color: #92400e; }
+
+    #configMainCard {
+      background: var(--stripe-canvas);
+      border: 1px solid var(--stripe-hairline);
+      border-radius: 12px;
+      box-shadow: var(--stripe-shadow-1);
     }
-    .config-section.active { 
-      background-color: #f8fafc; 
-      border-color: rgba(99, 102, 241, 0.45); 
+    #floatingSaveBar {
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-color: var(--stripe-hairline);
     }
-    .config-section.inactive { 
-      background-color: #f9fafb; 
-      opacity: 0.72; 
+    html.dark #floatingSaveBar {
+      background: rgba(15, 27, 45, 0.92) !important;
+      border-color: var(--dark-border) !important;
+    }
+    html.dark #floatingSaveBar span { color: var(--dark-text-secondary); }
+
+    .config-section {
+      border: 1px solid var(--stripe-hairline);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background-color: var(--stripe-canvas);
+      transition: border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .config-section.active {
+      background-color: var(--stripe-canvas-soft);
+      border-color: rgba(83, 58, 253, 0.38);
+    }
+    .config-section.inactive {
+      background-color: var(--stripe-canvas-soft);
+      opacity: 0.68;
     }
     .cfg-toggle-input {
       appearance: none;
@@ -62,7 +78,7 @@
       width: 40px;
       height: 23px;
       border-radius: 9999px;
-      background: #d1d5db;
+      background: #cbd5e1;
       transition: background-color 0.2s ease;
       flex-shrink: 0;
       cursor: pointer;
@@ -76,17 +92,17 @@
       height: 19px;
       border-radius: 9999px;
       background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 1px 3px rgba(0, 55, 112, 0.2);
       transition: transform 0.2s ease;
     }
-    .cfg-toggle-input:checked { background: #4f46e5; }
+    .cfg-toggle-input:checked { background: var(--stripe-primary); }
     .cfg-toggle-input:checked::after { transform: translateX(17px); }
-    html.dark .cfg-toggle-input { background: #4b5563 !important; border: none !important; }
-    html.dark .cfg-toggle-input:checked { background: #6366f1 !important; }
+    html.dark .cfg-toggle-input { background: #2e4466 !important; border: none !important; }
+    html.dark .cfg-toggle-input:checked { background: var(--stripe-primary) !important; }
     @media (max-width: 767px) {
       #toast-container { top: 12px; left: 12px; right: 12px; max-width: none; }
-      #configMainCard { padding: 1rem !important; border-radius: 1rem !important; }
-      .config-section { padding: 13px; border-radius: 13px; margin-bottom: 14px; }
+      #configMainCard { padding: 1rem !important; border-radius: 12px !important; }
+      .config-section { padding: 13px; border-radius: 12px; margin-bottom: 14px; }
       #configForm input[type="text"],
       #configForm input[type="password"],
       #configForm input[type="url"],
@@ -94,27 +110,28 @@
       #configForm input[type="number"],
       #configForm select,
       #configForm textarea {
-        border-radius: 10px;
+        border-radius: 6px;
       }
     }
-    /* === Config Page 暗黑模式修复 === */
+    /* === Config Page 深海蓝暗黑模式适配 === */
     html.dark .config-section {
-      border-color: #374151;
+      border-color: var(--dark-border);
+      background-color: var(--dark-bg-secondary);
     }
     html.dark .config-section.active {
-      background-color: rgba(31, 41, 55, 0.5); /* #1f2937 with opacity */
-      border-color: #818cf8;
+      background-color: #14233a;
+      border-color: rgba(108, 92, 255, 0.48);
     }
     html.dark .config-section.inactive {
-      background-color: #111827;
-      opacity: 0.5;
+      background-color: #0d1828;
+      opacity: 0.56;
     }
     html.dark .bg-indigo-50 {
-        background-color: rgba(55, 65, 81, 0.5) !important; /* 深灰色带透明 */
-        border-color: #4b5563 !important;
+      background-color: rgba(108, 92, 255, 0.14) !important;
+      border-color: rgba(108, 92, 255, 0.28) !important;
     }
     html.dark .text-indigo-700 {
-        color: #a5b4fc !important; /* 浅靛蓝 */
+      color: #c4b5fd !important;
     }
   </style>
 </head>
@@ -181,8 +198,12 @@
   </nav>
   
   <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8 pb-24">
-    <div id="configMainCard" class="bg-white rounded-2xl md:rounded-xl shadow-md p-4 md:p-6">
-      <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">系统配置</h2>
+    <div class="mb-5 md:mb-6">
+      <div class="stripe-eyebrow">System Preferences</div>
+      <h2 class="text-2xl md:text-3xl stripe-page-title">系统配置</h2>
+      <p class="hidden md:block text-xs text-gray-500 mt-1">统一管理账户安全、深浅主题、通知时段、推送通道与日历订阅</p>
+    </div>
+    <div id="configMainCard" class="bg-white rounded-xl p-4 md:p-6">
       <div id="defaultPasswordBanner" class="hidden mb-4 p-3 rounded-md border border-yellow-300 bg-yellow-50 text-yellow-900 text-sm">
         <i class="fas fa-exclamation-triangle mr-1"></i>
         检测到仍在使用默认管理员密码（password）。请立即修改下方「管理员密码」并保存，避免公网被接管。

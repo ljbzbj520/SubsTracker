@@ -1,74 +1,124 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>订阅管理系统</title>
+  <title>登录 - 订阅管理系统</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-  ${themeResources}  <style>
+  ${themeResources}
+  <style>
     .login-container {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-color: var(--stripe-canvas-soft);
       min-height: 100vh;
+      position: relative;
+      overflow: hidden;
     }
-    .login-box {
-      backdrop-filter: blur(8px);
-      background-color: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    }
-    .input-field {
-      transition: all 0.3s;
-      border: 1px solid #e2e8f0;
-    }
-    .input-field:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+    .login-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52vh;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(ellipse 52% 85% at 15% 12%, rgba(245, 233, 212, 0.92) 0%, rgba(245, 233, 212, 0) 70%),
+        radial-gradient(ellipse 48% 80% at 50% -5%, rgba(102, 94, 253, 0.25) 0%, rgba(102, 94, 253, 0) 70%),
+        radial-gradient(ellipse 46% 78% at 86% 8%, rgba(234, 34, 97, 0.18) 0%, rgba(249, 107, 238, 0.08) 48%, rgba(249, 107, 238, 0) 72%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 60%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 60%, transparent 100%);
     }
     html.dark .login-container {
-      background: linear-gradient(135deg, #3b4cc4 0%, #4a2b6b 100%);
+      background-color: var(--dark-bg-primary);
     }
-    html.dark .login-box {
-      background-color: rgba(17, 24, 39, 0.95);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    html.dark .login-container::before {
+      opacity: 0.38;
     }
-    html.dark .login-box .text-gray-800 { color: #f3f4f6; }
-    html.dark .login-box .text-gray-600,
-    html.dark .login-box .text-gray-700 { color: #cbd5e1; }
-    html.dark .login-box .text-yellow-700 { color: #fcd34d; }
+    .login-box {
+      position: relative;
+      z-index: 1;
+      background-color: var(--stripe-canvas);
+      border: 1px solid var(--stripe-hairline);
+      border-radius: 16px;
+      box-shadow: var(--stripe-shadow-2);
+    }
+    .login-brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #533afd 0%, #665efd 65%, #ea2261 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(83, 58, 253, 0.28);
+      margin-bottom: 14px;
+    }
+    .input-field {
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      border: 1px solid var(--stripe-hairline-input);
+      border-radius: 6px;
+      background-color: var(--stripe-canvas);
+      color: var(--stripe-ink);
+    }
+    .input-field:focus {
+      border-color: var(--stripe-primary);
+      box-shadow: 0 0 0 3px rgba(83, 58, 253, 0.14);
+    }
+    .login-notice {
+      background: var(--stripe-canvas-cream);
+      border: 1px solid rgba(155, 104, 41, 0.18);
+      color: var(--stripe-lemon);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    html.dark .login-notice {
+      background: rgba(226, 168, 86, 0.12);
+      border-color: rgba(226, 168, 86, 0.26);
+      color: #f6d38b;
+    }
   </style>
 </head>
-<body class="login-container flex items-center justify-center px-4">
-  <div class="login-box p-6 sm:p-8 rounded-xl w-full max-w-md">
+<body class="login-container flex items-center justify-center px-4 py-10">
+  <div class="login-box p-7 sm:p-9 w-full max-w-md">
     <div class="text-center mb-8">
-      <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-calendar-check mr-2"></i>订阅管理系统</h1>
-      <p class="text-gray-600 mt-2">登录管理您的订阅提醒</p>
+      <div class="login-brand-mark">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stripe-eyebrow">Subscription Console</div>
+      <h1 class="text-2xl stripe-page-title mt-1">订阅管理系统</h1>
+      <p class="text-sm text-gray-500 mt-1.5">登录管理您的订阅账单与自动提醒</p>
     </div>
-    
-    <form id="loginForm" class="space-y-6">
+
+    <form id="loginForm" class="space-y-5">
       <div>
-        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">
-          <i class="fas fa-user mr-2"></i>用户名
+        <label for="username" class="block text-xs font-medium text-gray-600 mb-1.5">
+          用户名
         </label>
         <input type="text" id="username" name="username" autocomplete="username" required
-          class="input-field w-full px-4 py-3 rounded-lg text-gray-700 focus:outline-none">
+          class="input-field w-full px-3.5 py-2.5 text-sm focus:outline-none">
       </div>
-      
+
       <div>
-        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
-          <i class="fas fa-lock mr-2"></i>密码
+        <label for="password" class="block text-xs font-medium text-gray-600 mb-1.5">
+          密码
         </label>
         <input type="password" id="password" name="password" autocomplete="current-password" required
-          class="input-field w-full px-4 py-3 rounded-lg text-gray-700 focus:outline-none">
+          class="input-field w-full px-3.5 py-2.5 text-sm focus:outline-none">
       </div>
-      
-      <button type="submit" 
-        class="btn-primary w-full py-3 rounded-lg text-white font-medium focus:outline-none">
-        <i class="fas fa-sign-in-alt mr-2"></i>登录
+
+      <button type="submit"
+        class="btn-primary w-full py-3 text-sm text-white font-medium focus:outline-none">
+        <i class="fas fa-sign-in-alt mr-2"></i>登录控制台
       </button>
-      
-      <div id="errorMsg" class="text-red-500 text-center text-sm min-h-5" role="alert"></div>
-      <p class="text-xs text-yellow-700 text-center mt-3 leading-relaxed">
+
+      <div id="errorMsg" class="text-red-500 text-center text-xs min-h-4" role="alert"></div>
+      <p class="login-notice text-xs text-center leading-relaxed">
         若仍使用默认账号 <code>admin</code> / <code>password</code>，登录后请立即在「系统配置」修改密码。
       </p>
     </form>
@@ -81,21 +131,21 @@
       const password = document.getElementById('password').value;
       const errorEl = document.getElementById('errorMsg');
       errorEl.textContent = '';
-      
+
       const button = e.target.querySelector('button[type="submit"]');
       const originalContent = button.innerHTML;
       button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>登录中...';
       button.disabled = true;
-      
+
       try {
         const response = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
-        
+
         const result = await response.json().catch(() => ({}));
-        
+
         if (response.ok && result.success) {
           window.location.href = '/admin';
         } else {

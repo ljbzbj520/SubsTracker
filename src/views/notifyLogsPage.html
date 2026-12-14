@@ -13,23 +13,41 @@
     @media (max-width: 767px) {
       #systemTimeDisplay { display: none !important; }
     }
-    /* 通知历史专用样式 */
-    .row-success { background-color: #f0fdf4; }
-    .row-failed  { background-color: #fef2f2; }
-    html.dark .row-success { background-color: rgba(34,197,94,0.08) !important; }
-    html.dark .row-failed  { background-color: rgba(239,68,68,0.08) !important; }
+    /* 通知历史 Stripe 风格样式 */
+    .row-success { background-color: rgba(14, 138, 95, 0.04); }
+    .row-failed  { background-color: rgba(234, 34, 97, 0.05); }
+    html.dark .row-success { background-color: rgba(52, 211, 153, 0.06) !important; }
+    html.dark .row-failed  { background-color: rgba(255, 87, 137, 0.08) !important; }
     .raw-pre { white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow: auto; }
-    /* 概览卡片 hover 与 admin 一致 */
-    .stat-card { background: #fff; border-radius: 16px; border: 1px solid rgba(15, 23, 42, 0.06); padding: 1rem 1.25rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); transition: transform 0.2s, box-shadow 0.2s; }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
-    html.dark .stat-card { background: var(--dark-bg-secondary); border-color: #374151; }
-    /* 移动端通知历史卡片 */
+    /* 概览卡片统一 Stripe 金融卡片 */
+    .stat-card {
+      background: var(--stripe-canvas);
+      border-radius: 12px;
+      border: 1px solid var(--stripe-hairline);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--stripe-shadow-1);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stat-card:hover { transform: translateY(-1px); box-shadow: var(--stripe-shadow-2); }
+    .stripe-panel {
+      background: var(--stripe-canvas);
+      border-radius: 12px;
+      border: 1px solid var(--stripe-hairline);
+      box-shadow: var(--stripe-shadow-1);
+    }
+    .log-metric-val {
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum", "ss01";
+    }
+    /* 移动端通知历史卡片（Stripe 分层卡片） */
     .m-log-card {
       position: relative;
-      background: #ffffff;
-      border-radius: 14px;
-      border: 1px solid rgba(15, 23, 42, 0.07);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      background: var(--stripe-canvas);
+      border-radius: 12px;
+      border: 1px solid var(--stripe-hairline);
+      box-shadow: var(--stripe-shadow-1);
       padding: 12px 13px 12px 16px;
       overflow: hidden;
     }
@@ -37,13 +55,12 @@
       content: '';
       position: absolute;
       left: 0;
-      top: 10px;
-      bottom: 10px;
-      width: 4px;
-      border-radius: 0 4px 4px 0;
-      background: #10b981;
+      top: 0;
+      bottom: 0;
+      width: 3.5px;
+      background: var(--stripe-emerald);
     }
-    .m-log-card.is-failed::before { background: #ef4444; }
+    .m-log-card.is-failed::before { background: var(--stripe-ruby); }
     .m-log-head {
       display: flex;
       align-items: flex-start;
@@ -51,9 +68,9 @@
       gap: 8px;
     }
     .m-log-sub {
-      font-size: 14px;
-      font-weight: 600;
-      color: #111827;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--stripe-ink);
       word-break: break-word;
     }
     .m-log-meta {
@@ -63,38 +80,39 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      color: #6b7280;
+      color: var(--stripe-ink-mute);
+      font-variant-numeric: tabular-nums;
     }
     .m-log-channel {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 9999px;
-      background: #eef2ff;
-      color: #4338ca;
-      font-weight: 600;
+      background: var(--stripe-primary-subdued);
+      color: var(--stripe-primary-deep);
+      font-weight: 500;
     }
     .m-log-detail {
       margin-top: 8px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      background: var(--stripe-canvas-soft);
+      border: 1px solid var(--stripe-hairline);
       font-size: 12px;
-      color: #374151;
+      color: var(--stripe-ink-2);
       word-break: break-word;
     }
     html.dark .m-log-card {
-      background: #1f2937;
-      border-color: #374151;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      background: var(--dark-bg-secondary);
+      border-color: var(--dark-border);
+      box-shadow: var(--stripe-shadow-1);
     }
-    html.dark .m-log-sub { color: #f9fafb; }
-    html.dark .m-log-meta { color: #9ca3af; }
-    html.dark .m-log-channel { background: rgba(99, 102, 241, 0.28); color: #c7d2fe; }
-    html.dark .m-log-detail { background: rgba(17, 24, 39, 0.65); border-color: #374151; color: #d1d5db; }
+    html.dark .m-log-sub { color: var(--dark-text-main); }
+    html.dark .m-log-meta { color: var(--dark-text-muted); }
+    html.dark .m-log-channel { background: rgba(108, 92, 255, 0.22); color: #c4b5fd; }
+    html.dark .m-log-detail { background: #0d1828; border-color: var(--dark-border); color: var(--dark-text-secondary); }
     @media (max-width: 767px) {
-      .stat-card { padding: 0.75rem 0.75rem; border-radius: 12px; }
+      .stat-card { padding: 0.85rem 0.85rem; border-radius: 12px; }
     }
   </style>
 </head>
@@ -161,53 +179,52 @@
   </nav>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-8">
-    <!-- 页面头部（与订阅列表的 h2 + subtitle 模式一致） -->
-    <div class="flex items-center justify-between gap-3 mb-4 md:mb-6">
+    <!-- 页面头部 -->
+    <div class="flex items-end justify-between gap-3 mb-5 md:mb-6">
       <div>
-        <h2 class="text-xl md:text-2xl font-bold text-gray-800">
-          <i class="fas fa-history text-indigo-600 mr-1.5 md:mr-2"></i>通知历史
-        </h2>
-        <p class="hidden md:block text-sm text-gray-500 mt-1">
-          每条通知（成功/失败）都有记录，30 天 TTL；用于自助排查"为什么没收到通知"
+        <div class="stripe-eyebrow">Notification Audit</div>
+        <h2 class="text-2xl md:text-3xl stripe-page-title">通知历史</h2>
+        <p class="hidden md:block text-xs text-gray-500 mt-1">
+          每条通知（成功/失败）均有记录，保留 30 天，方便自助排查渠道投递状态
         </p>
       </div>
-      <button id="reloadBtn" class="btn-primary text-white px-3.5 py-2 md:px-4 rounded-lg md:rounded-md text-xs md:text-sm font-medium flex-shrink-0">
-        <i class="fas fa-sync mr-1"></i>刷新
+      <button id="reloadBtn" class="btn-primary text-white px-4 py-2 text-xs md:text-sm font-medium flex-shrink-0">
+        <i class="fas fa-sync mr-1.5"></i>刷新
       </button>
     </div>
 
     <!-- 概览卡片 -->
-    <div id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
-      <div class="stat-card text-center">
-        <div class="text-xs text-gray-500 uppercase font-medium tracking-wide">总记录</div>
-        <div id="metricTotal" class="text-2xl md:text-3xl font-bold text-gray-800 mt-1">-</div>
+    <div id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6">
+      <div class="stat-card">
+        <div class="text-xs text-gray-500 font-medium">总记录</div>
+        <div id="metricTotal" class="text-2xl md:text-3xl log-metric-val text-gray-800 mt-1.5">-</div>
       </div>
-      <div class="stat-card text-center">
-        <div class="text-xs text-gray-500 uppercase font-medium tracking-wide">成功</div>
-        <div id="metricSuccess" class="text-2xl md:text-3xl font-bold text-green-600 mt-1">-</div>
+      <div class="stat-card">
+        <div class="text-xs text-gray-500 font-medium">发送成功</div>
+        <div id="metricSuccess" class="text-2xl md:text-3xl log-metric-val text-green-600 mt-1.5">-</div>
       </div>
-      <div class="stat-card text-center">
-        <div class="text-xs text-gray-500 uppercase font-medium tracking-wide">失败</div>
-        <div id="metricFailed" class="text-2xl md:text-3xl font-bold text-red-600 mt-1">-</div>
+      <div class="stat-card">
+        <div class="text-xs text-gray-500 font-medium">发送失败</div>
+        <div id="metricFailed" class="text-2xl md:text-3xl log-metric-val text-red-600 mt-1.5">-</div>
       </div>
-      <div class="stat-card text-center">
-        <div class="text-xs text-gray-500 uppercase font-medium tracking-wide">最近一次发送</div>
-        <div id="metricLatest" class="text-xs md:text-sm font-semibold text-gray-700 mt-2">-</div>
+      <div class="stat-card">
+        <div class="text-xs text-gray-500 font-medium">最近一次发送</div>
+        <div id="metricLatest" class="text-xs md:text-sm font-medium text-gray-700 mt-2.5 stripe-tnum">-</div>
       </div>
     </div>
 
     <!-- 筛选条 -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-3.5 md:p-4 mb-4 md:mb-6">
+    <div class="stripe-panel p-3.5 md:p-4 mb-4 md:mb-6">
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5 md:gap-3">
         <div class="col-span-2 md:col-span-1">
           <label class="block text-xs font-medium text-gray-600 mb-1">订阅</label>
-          <select id="filterSubId" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-lg md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+          <select id="filterSubId" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-md focus:outline-none bg-white">
             <option value="">全部订阅</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">渠道</label>
-          <select id="filterChannel" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-lg md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+          <select id="filterChannel" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-md focus:outline-none bg-white">
             <option value="">全部</option>
             <option value="telegram">Telegram</option>
             <option value="notifyx">NotifyX</option>
@@ -224,7 +241,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">状态</label>
-          <select id="filterStatus" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-lg md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+          <select id="filterStatus" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-md focus:outline-none bg-white">
             <option value="">全部</option>
             <option value="success">成功</option>
             <option value="failed">失败</option>
@@ -232,7 +249,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">时间范围</label>
-          <select id="filterSince" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-lg md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+          <select id="filterSince" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-md focus:outline-none bg-white">
             <option value="24">最近 24 小时</option>
             <option value="72" selected>最近 3 天</option>
             <option value="168">最近 7 天</option>
@@ -242,7 +259,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">条数上限</label>
-          <select id="filterLimit" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-lg md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+          <select id="filterLimit" class="w-full px-2.5 md:px-3 py-2 text-xs md:text-sm border border-gray-300 rounded-md focus:outline-none bg-white">
             <option value="50">50</option>
             <option value="100" selected>100</option>
             <option value="200">200</option>
@@ -253,8 +270,8 @@
     </div>
 
     <!-- 调度日志快速预览 -->
-    <details class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-4 md:mb-6">
-      <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-2xl">
+    <details class="stripe-panel mb-4 md:mb-6">
+      <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl">
         <i class="fas fa-clock text-indigo-600 mr-2"></i>最近 10 次定时任务执行
         <span class="text-xs text-gray-500 ml-2">点击展开</span>
       </summary>
@@ -272,7 +289,7 @@
     </div>
 
     <!-- 桌面端主表格 (>= 768px) -->
-    <div class="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="hidden md:block stripe-panel overflow-hidden">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
           <thead class="bg-gray-50">
