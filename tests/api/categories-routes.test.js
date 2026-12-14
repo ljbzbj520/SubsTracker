@@ -129,3 +129,62 @@ describe('/api/categories 完整管理', () => {
     expect(s2.category).toBe('');
   });
 });
+
+describe('/api/types 订阅类型完整管理', () => {
+  it('GET 返回保存的空类型与订阅真实使用计数，POST 支持新增', async () => {
+    const cookie = await loginCookie();
+    await env.SUBSCRIPTIONS_KV.put('types', JSON.stringify(['闲置类型', '云服务']));
+    await subRepo.save(env, { id: 't1', name: 'VPS1', customType: '云服务' });
+    await subRepo.save(env, { id: 't2', name: 'AI', customType: '软件订阅' });
+
+    const res = await app.request('/api/types', { headers: { Cookie: cookie } }, env);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    const byName = Object.fromEntries(body.items.map((x) => [x.name, x.count]));
+    expect(byName['云服务']).toBe(1);
+    expect(byName['软件订阅']).toBe(1);
+    expect(byName['闲置类型']).toBe(0);
+
+    const addRes = await app.request('/api/types', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ name: '健身/运动' })
+    }, env);
+    expect(addRes.status).toBe(200);
+    const addBody = await addRes.json();
+    expect(addBody.types).toContain('健身/运动');
+  });
+
+  it('PUT 重命名/合并订阅类型并同步更新关联订阅，DELETE 同步清空', async () => {
+    const cookie = await loginCookie();
+    await env.SUBSCRIPTIONS_KV.put('types', JSON.stringify(['软件订阅', 'AI服务']));
+    await subRepo.save(env, { id: 't1', name: 'Google AI', customType: '软件订阅' });
+    await subRepo.save(env, { id: 't2', name: 'Cursor', customType: 'AI服务' });
+    await subRepo.save(env, { id: 't3', name: 'VPS', customType: '云服务' });
+
+    const putRes = await app.request('/api/types', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ oldName: '软件订阅', newName: 'AI服务' })
+    }, env);
+    expect(putRes.status).toBe(200);
+    const putBody = await putRes.json();
+    expect(putBody.updatedSubscriptions).toBe(1);
+    expect(putBody.types).not.toContain('软件订阅');
+    expect((await subRepo.getById(env, 't1')).customType).toBe('AI服务');
+    expect((await subRepo.getById(env, 't3')).customType).toBe('云服务');
+
+    const delRes = await app.request('/api/types', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ name: 'AI服务', removeFromSubscriptions: true })
+    }, env);
+    expect(delRes.status).toBe(200);
+    const delBody = await delRes.json();
+    expect(delBody.updatedSubscriptions).toBe(2);
+    expect(delBody.types).not.toContain('AI服务');
+    expect((await subRepo.getById(env, 't1')).customType).toBe('');
+    expect((await subRepo.getById(env, 't2')).customType).toBe('');
+  });
+});

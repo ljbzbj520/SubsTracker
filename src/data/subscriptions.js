@@ -26,6 +26,7 @@ import { lunarCalendar, lunarBiz } from '../core/lunar.js';
 import { resolveReminderSetting } from '../services/notify/reminder.js';
 import * as subRepo from './subscriptions.repo.js';
 import { addCategory } from './categories.js';
+import { addType } from './types.js';
 
 /**
  * 裁剪支付历史，保留 1 条 initial + 最近 N 条其他记录。
@@ -330,6 +331,7 @@ async function createSubscription(subscription, env) {
 
     await subRepo.save(env, newSubscription);
     if (newSubscription.category) await addCategory(env, newSubscription.category);
+    if (newSubscription.customType) await addType(env, newSubscription.customType);
 
     return { success: true, subscription: newSubscription };
   } catch (error) {
@@ -535,6 +537,7 @@ async function updateSubscription(id, subscription, env) {
 
     await subRepo.save(env, merged);
     if (merged.category) await addCategory(env, merged.category);
+    if (merged.customType) await addType(env, merged.customType);
 
     return { success: true, subscription: merged };
   } catch (error) {

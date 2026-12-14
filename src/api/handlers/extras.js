@@ -27,6 +27,13 @@ import {
   renameCategory,
   validateCategoryName
 } from '../../data/categories.js';
+import {
+  addType,
+  deleteType,
+  listTypesWithUsage,
+  renameType,
+  validateTypeName
+} from '../../data/types.js';
 import { getNextFireTime } from '../../services/notify/reminder-engine.js';
 
 export const VERSION = '3.0.0';
@@ -151,6 +158,52 @@ export async function handleExtraRoutes(request, env, path) {
       }
       if (!name) return json({ success: false, message: '分类名不能为空' }, 400);
       const result = await deleteCategory(env, name, { removeFromSubscriptions });
+      return json({ success: true, ...result });
+    }
+  }
+
+  // /types（订阅类型管理）
+  if (path === '/types') {
+    if (method === 'GET') {
+      const { types, items } = await listTypesWithUsage(env);
+      return json({ success: true, types, items });
+    }
+    if (method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch { return json({ success: false, message: '请求体不是合法 JSON' }, 400); }
+      const checked = validateTypeName(body && body.name);
+      if (!checked.ok) return json({ success: false, message: checked.message }, 400);
+      await addType(env, checked.name);
+      const { types, items } = await listTypesWithUsage(env);
+      return json({ success: true, types, items });
+    }
+    if (method === 'PUT') {
+      let body;
+      try { body = await request.json(); } catch { return json({ success: false, message: '请求体不是合法 JSON' }, 400); }
+      const oldName = typeof (body && body.oldName) === 'string' ? body.oldName.trim() : '';
+      const newCheck = validateTypeName(body && body.newName);
+      if (!oldName) return json({ success: false, message: '原类型名称不能为空' }, 400);
+      if (!newCheck.ok) return json({ success: false, message: newCheck.message }, 400);
+      const result = await renameType(env, oldName, newCheck.name);
+      return json({ success: true, ...result });
+    }
+    if (method === 'DELETE') {
+      const url = new URL(request.url);
+      let name = (url.searchParams.get('name') || '').trim();
+      let removeFromSubscriptions = url.searchParams.get('removeFromSubscriptions') !== 'false';
+      if (!name) {
+        try {
+          const body = await request.json();
+          if (body && typeof body.name === 'string') name = body.name.trim();
+          if (body && typeof body.removeFromSubscriptions === 'boolean') {
+            removeFromSubscriptions = body.removeFromSubscriptions;
+          }
+        } catch {
+          // 允许无请求体时走 query 参数校验报错
+        }
+      }
+      if (!name) return json({ success: false, message: '类型名称不能为空' }, 400);
+      const result = await deleteType(env, name, { removeFromSubscriptions });
       return json({ success: true, ...result });
     }
   }
