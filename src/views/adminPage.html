@@ -320,7 +320,7 @@
       }
       .admin-toolbar-filters {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.5rem;
         width: 100%;
       }
@@ -1625,14 +1625,14 @@
             </button>
           </div>
           <div class="admin-toolbar-filters">
-            <div class="md:w-32">
+            <div class="md:w-28">
               <select id="modeFilter" aria-label="按模式筛选" class="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
                 <option value="">全部模式</option>
                 <option value="cycle">循环订阅</option>
                 <option value="reset">到期重置</option>
               </select>
             </div>
-            <div class="md:w-32">
+            <div class="md:w-28">
               <select id="statusFilter" aria-label="按状态筛选" class="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
                 <option value="">全部状态</option>
                 <option value="active">正常</option>
@@ -1641,7 +1641,12 @@
                 <option value="disabled">已停用</option>
               </select>
             </div>
-            <div class="md:w-40">
+            <div class="md:w-32">
+              <select id="typeFilter" aria-label="按类型筛选" class="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
+                <option value="">全部类型</option>
+              </select>
+            </div>
+            <div class="md:w-36">
               <select id="categoryFilter" aria-label="按分类筛选" class="w-full px-3 py-2 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
                 <option value="">全部分类</option>
               </select>
@@ -2612,6 +2617,38 @@ const lunarBiz = {
       } else {
         select.value = '';
       }
+      populateTypeFilter(subscriptions);
+    }
+
+    function populateTypeFilter(subscriptions) {
+      const select = document.getElementById('typeFilter');
+      if (!select) return;
+      const previousValue = select.value;
+      const types = new Set();
+      (subscriptions || []).forEach(sub => {
+        const t = typeof sub.customType === 'string' ? sub.customType.trim() : '';
+        if (t) types.add(t);
+      });
+      const sorted = Array.from(types).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      select.innerHTML = '';
+
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '全部类型';
+      select.appendChild(defaultOption);
+
+      sorted.forEach(t => {
+        const option = document.createElement('option');
+        option.value = t;
+        option.textContent = t;
+        select.appendChild(option);
+      });
+
+      if (previousValue && sorted.map(item => item.toLowerCase()).includes(previousValue.toLowerCase())) {
+        select.value = previousValue;
+      } else {
+        select.value = '';
+      }
     }
 
     function formatReminderRulesSummary(rules) {
@@ -2804,12 +2841,20 @@ const lunarBiz = {
       const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
       const categorySelect = document.getElementById('categoryFilter');
       const selectedCategory = categorySelect ? categorySelect.value.trim().toLowerCase() : '';
+      const typeSelect = document.getElementById('typeFilter');
+      const selectedType = typeSelect ? typeSelect.value.trim().toLowerCase() : '';
       const modeSelect = document.getElementById('modeFilter');
       const selectedMode = modeSelect ? modeSelect.value : '';
       const statusSelect = document.getElementById('statusFilter');
       const selectedStatus = statusSelect ? statusSelect.value : '';
 
       let filtered = Array.isArray(subscriptionsCache) ? [...subscriptionsCache] : [];
+
+      if (selectedType) {
+        filtered = filtered.filter(subscription =>
+          String(subscription.customType || '').trim().toLowerCase() === selectedType
+        );
+      }
 
       if (selectedCategory) {
         filtered = filtered.filter(subscription =>
@@ -2893,7 +2938,7 @@ const lunarBiz = {
         const summaryBar = document.getElementById('filteredSummaryBar');
         if (summaryBar) summaryBar.style.display = 'none';
         const hasAnySubs = Array.isArray(subscriptionsCache) && subscriptionsCache.length > 0;
-        const hasActiveFilters = Boolean(keyword || selectedCategory || selectedMode || selectedStatus);
+        const hasActiveFilters = Boolean(keyword || selectedCategory || selectedType || selectedMode || selectedStatus);
         if (!hasAnySubs && !hasActiveFilters) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-10 text-gray-500"><div>还没有添加任何订阅</div><div class="text-xs text-gray-400 mt-1">点击右上角「添加新订阅」开始记录</div></td></tr>';
           if (mobileList) {
@@ -2905,7 +2950,7 @@ const lunarBiz = {
               '</div>';
           }
         } else {
-          const resetAction = "document.getElementById('searchKeyword').value='';document.getElementById('clearSearch').style.display='none';document.getElementById('categoryFilter').value='';document.getElementById('modeFilter').value='';document.getElementById('statusFilter').value='';renderSubscriptionTable();";
+          const resetAction = "document.getElementById('searchKeyword').value='';document.getElementById('clearSearch').style.display='none';document.getElementById('categoryFilter').value='';document.getElementById('typeFilter').value='';document.getElementById('modeFilter').value='';document.getElementById('statusFilter').value='';renderSubscriptionTable();";
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-500"><div>没有符合条件的订阅</div><button type="button" onclick="' + resetAction + '" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800"><i class="fas fa-undo mr-1"></i>清除筛选条件</button></td></tr>';
           if (mobileList) {
             mobileList.innerHTML =
@@ -3377,6 +3422,11 @@ const lunarBiz = {
     const categorySelect = document.getElementById('categoryFilter');
     if (categorySelect) {
       categorySelect.addEventListener('change', () => renderSubscriptionTable());
+    }
+
+    const typeSelect = document.getElementById('typeFilter');
+    if (typeSelect) {
+      typeSelect.addEventListener('change', () => renderSubscriptionTable());
     }
 
     const modeSelect = document.getElementById('modeFilter');
@@ -5887,8 +5937,9 @@ const lunarBiz = {
         renderList();
         syncDropdown(tab, names || store[tab].map(x => x.name));
 
-        if (tab === 'categories' && filterRename) {
-          const filterEl = document.getElementById('categoryFilter');
+        if (filterRename) {
+          const filterId = tab === 'types' ? 'typeFilter' : 'categoryFilter';
+          const filterEl = document.getElementById(filterId);
           if (filterEl) {
             if (filterRename.removed && filterEl.value === filterRename.removed) {
               filterEl.value = '';

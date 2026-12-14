@@ -174,6 +174,7 @@ describe('adminPage 回归检查', () => {
     expect(adminPage).toContain('id="sortOrder"');
     expect(adminPage).toContain('id="manageUrl"');
     expect(adminPage).toContain('id="manageCategoriesBtn"');
+    expect(adminPage).toContain('id="typeFilter"');
     expect(adminPage).toContain('id="categoryManagerModal"');
     expect(adminPage.indexOf('data-tax-tab="types"')).toBeGreaterThan(-1);
     expect(adminPage.indexOf('data-tax-tab="types"')).toBeLessThan(adminPage.indexOf('data-tax-tab="categories"'));
