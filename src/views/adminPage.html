@@ -1334,6 +1334,147 @@
       border: 1px solid var(--stripe-hairline) !important;
       box-shadow: var(--stripe-shadow-2) !important;
     }
+    /* === Stripe 风格分类管理弹窗 === */
+    #categoryManagerModal {
+      background-color: rgba(13, 37, 61, 0.44);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      padding: 0.75rem;
+    }
+    #categoryManagerModal:not(.hidden) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.dark #categoryManagerModal {
+      background-color: rgba(4, 9, 18, 0.72);
+    }
+    .cat-modal-panel {
+      width: 100%;
+      max-width: 34rem;
+      max-height: calc(100% - 0.5rem);
+      display: flex;
+      flex-direction: column;
+      background: var(--stripe-canvas-soft);
+      border: 1px solid var(--stripe-hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--stripe-shadow-2);
+    }
+    .cat-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--stripe-hairline);
+      background: var(--stripe-canvas-soft);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .cat-list-row:hover {
+      border-color: rgba(83, 58, 253, 0.28);
+    }
+    .cat-row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+    .cat-row-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--stripe-ink);
+      word-break: break-word;
+    }
+    .cat-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      background: var(--stripe-primary-subdued);
+      color: var(--stripe-primary-deep);
+      white-space: nowrap;
+    }
+    .cat-count-pill.is-unused {
+      background: var(--stripe-lemon-soft);
+      color: var(--stripe-lemon);
+    }
+    .cat-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cat-act-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--stripe-hairline);
+      background: var(--stripe-canvas);
+      color: var(--stripe-ink-2);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .cat-act-btn:hover {
+      border-color: var(--stripe-primary);
+      color: var(--stripe-primary);
+      background: var(--stripe-primary-subdued);
+    }
+    .cat-act-btn.is-danger:hover {
+      border-color: rgba(234, 34, 97, 0.45);
+      color: var(--stripe-ruby);
+      background: var(--stripe-ruby-soft);
+    }
+    .cat-rename-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .cat-rename-input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid var(--stripe-primary);
+      background: var(--stripe-canvas);
+      color: var(--stripe-ink);
+      outline: none;
+    }
+    html.dark .cat-modal-panel {
+      background: var(--dark-bg-primary);
+      border-color: var(--dark-border);
+    }
+    html.dark .cat-list-row {
+      background: #0d1828;
+      border-color: var(--dark-border);
+    }
+    html.dark .cat-row-name { color: var(--dark-text-main); }
+    html.dark .cat-count-pill { background: rgba(108, 92, 255, 0.22); color: #c4b5fd; }
+    html.dark .cat-count-pill.is-unused { background: rgba(226, 168, 86, 0.16); color: #f6d38b; }
+    html.dark .cat-act-btn {
+      background: var(--dark-bg-elevated);
+      border-color: var(--dark-border);
+      color: var(--dark-text-secondary);
+    }
+    html.dark .cat-act-btn:hover {
+      border-color: var(--stripe-primary);
+      color: #c4b5fd;
+      background: rgba(108, 92, 255, 0.2);
+    }
+    html.dark .cat-act-btn.is-danger:hover {
+      border-color: rgba(255, 87, 137, 0.45);
+      color: #ff7a9f;
+      background: rgba(255, 87, 137, 0.16);
+    }
   </style>
 </head>
 <body class="bg-gray-100 min-h-screen has-bottom-nav">
@@ -1409,9 +1550,14 @@
           </div>
           <p class="hidden md:block text-xs text-gray-500 mt-1">使用搜索与分类快速定位订阅，金额与周期均采用等宽金融对齐</p>
         </div>
-        <button id="addSubscriptionBtn" class="btn-primary text-white px-4 py-2 md:px-5 md:py-2.5 text-xs md:text-sm font-medium flex items-center flex-shrink-0">
-          <i class="fas fa-plus mr-1.5"></i><span class="md:hidden">添加</span><span class="hidden md:inline">添加新订阅</span>
-        </button>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="manageCategoriesBtn" type="button" class="btn-secondary px-3 py-2 md:px-4 md:py-2.5 text-xs md:text-sm font-medium flex items-center flex-shrink-0">
+            <i class="fas fa-tags mr-1.5"></i><span class="md:hidden">分类</span><span class="hidden md:inline">分类管理</span>
+          </button>
+          <button id="addSubscriptionBtn" class="btn-primary text-white px-4 py-2 md:px-5 md:py-2.5 text-xs md:text-sm font-medium flex items-center flex-shrink-0">
+            <i class="fas fa-plus mr-1.5"></i><span class="md:hidden">添加</span><span class="hidden md:inline">添加新订阅</span>
+          </button>
+        </div>
       </div>
 
       <div class="admin-toolbar-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 md:gap-3 w-full">
@@ -5449,6 +5595,338 @@ const lunarBiz = {
         document.body.appendChild(footer);
       }
     }).catch(()=>{});
+  </script>
+
+  <!-- 分类管理弹窗（新增 / 批量重命名与合并 / 删除） -->
+  <div id="categoryManagerModal" class="fixed inset-0 z-50 hidden">
+    <div class="cat-modal-panel" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+      <div class="sub-modal-header">
+        <div class="sub-modal-title-group">
+          <span class="sub-modal-icon"><i class="fas fa-tags"></i></span>
+          <h3 id="catModalTitle" class="text-base md:text-lg font-medium text-gray-900">分类管理</h3>
+          <span id="catTotalBadge" class="cat-count-pill">0</span>
+        </div>
+        <button id="closeCatModalBtn" type="button" aria-label="关闭分类管理" class="sub-modal-close">
+          <i class="fas fa-times text-sm"></i>
+        </button>
+      </div>
+
+      <div class="sub-modal-body">
+        <div class="sub-form-card">
+          <div class="sub-card-title">
+            <span class="sub-card-title-left"><i class="fas fa-plus-circle"></i>新建分类</span>
+          </div>
+          <form id="addCategoryForm" class="flex items-center gap-2">
+            <input type="text" id="newCategoryInput" maxlength="40" placeholder="输入新分类名称（如：AI、影音、VPS）" class="sub-input flex-1">
+            <button type="submit" id="addCategorySubmitBtn" class="btn-primary px-4 py-2 text-xs md:text-sm font-medium flex-shrink-0">
+              添加
+            </button>
+          </form>
+          <p class="text-xs text-gray-500 mt-2">重命名时若输入已存在的分类名，将自动合并两类并同步更新所有关联订阅。</p>
+        </div>
+
+        <div class="sub-form-card">
+          <div class="sub-card-title">
+            <span class="sub-card-title-left"><i class="fas fa-layer-group"></i>已有分类与使用统计</span>
+          </div>
+          <div id="categoryManagerList" class="space-y-2">
+            <div class="text-center py-6 text-xs text-gray-400">加载中...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-modal-footer">
+        <button type="button" id="doneCatModalBtn" class="btn-secondary px-5 py-2 text-sm font-medium">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === 分类管理弹窗控制器 ===
+    (function() {
+      const modal = document.getElementById('categoryManagerModal');
+      const openBtn = document.getElementById('manageCategoriesBtn');
+      const closeBtn = document.getElementById('closeCatModalBtn');
+      const doneBtn = document.getElementById('doneCatModalBtn');
+      const addForm = document.getElementById('addCategoryForm');
+      const newInput = document.getElementById('newCategoryInput');
+      const listEl = document.getElementById('categoryManagerList');
+      const totalBadge = document.getElementById('catTotalBadge');
+
+      if (!modal || !openBtn || !listEl) return;
+
+      let categoryItems = [];
+      let editingName = null;
+      let busy = false;
+
+      function invalidateCaches() {
+        try {
+          sessionStorage.removeItem('substracker_subs_cache_v1');
+          sessionStorage.removeItem('substracker_dashboard_cache_v1');
+        } catch { /* ignore */ }
+      }
+
+      function syncDropdownOptions(categories) {
+        if (typeof initCustomDropdown === 'function') {
+          const base = typeof CATEGORY_OPTIONS !== 'undefined' && Array.isArray(CATEGORY_OPTIONS) ? CATEGORY_OPTIONS : [];
+          const merged = [...new Set([...(Array.isArray(categories) ? categories : []), ...base])];
+          initCustomDropdown('category', 'categoryDropdown', merged);
+        }
+      }
+
+      function renderList() {
+        if (totalBadge) totalBadge.textContent = String(categoryItems.length);
+        if (!categoryItems.length) {
+          listEl.innerHTML = '<div class="text-center py-6 text-xs text-gray-400">暂无分类，可在上方直接新建。</div>';
+          return;
+        }
+        listEl.innerHTML = categoryItems.map(function(item) {
+          const safeName = escapeHtml(item.name);
+          const count = Number(item.count) || 0;
+          const pillCls = count > 0 ? 'cat-count-pill' : 'cat-count-pill is-unused';
+          const pillText = count > 0 ? (count + ' 项订阅') : '未使用';
+          if (editingName === item.name) {
+            return (
+              '<div class="cat-list-row" data-cat-row="' + safeName + '">' +
+                '<div class="cat-rename-wrap">' +
+                  '<input type="text" class="cat-rename-input" maxlength="40" value="' + safeName + '" data-old-name="' + safeName + '">' +
+                  '<button type="button" class="btn-primary px-3 py-1.5 text-xs" data-cat-action="save-rename" data-name="' + safeName + '">保存</button>' +
+                  '<button type="button" class="cat-act-btn" data-cat-action="cancel-rename">取消</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="cat-list-row" data-cat-row="' + safeName + '">' +
+              '<div class="cat-row-main">' +
+                '<span class="cat-row-name">' + safeName + '</span>' +
+                '<span class="' + pillCls + '">' + pillText + '</span>' +
+              '</div>' +
+              '<div class="cat-row-actions">' +
+                '<button type="button" class="cat-act-btn" data-cat-action="start-rename" data-name="' + safeName + '">重命名</button>' +
+                '<button type="button" class="cat-act-btn is-danger" data-cat-action="delete" data-name="' + safeName + '" data-count="' + count + '">删除</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        if (editingName !== null) {
+          const input = listEl.querySelector('.cat-rename-input');
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        }
+      }
+
+      async function refreshCategories() {
+        listEl.innerHTML = '<div class="text-center py-6 text-xs text-gray-400">加载中...</div>';
+        try {
+          const res = await apiFetch('/api/categories', { credentials: 'same-origin' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) throw new Error(data.message || '获取分类失败');
+          categoryItems = Array.isArray(data.items)
+            ? data.items
+            : (Array.isArray(data.categories) ? data.categories.map(name => ({ name, count: 0 })) : []);
+          syncDropdownOptions(data.categories || categoryItems.map(x => x.name));
+          renderList();
+        } catch (err) {
+          if (err && err.message === 'AUTH_EXPIRED') return;
+          listEl.innerHTML = '<div class="text-center py-6 text-xs text-red-500">加载失败：' + escapeHtml((err && err.message) || '网络错误') + '</div>';
+        }
+      }
+
+      async function afterMutate(categories, items, filterRename) {
+        invalidateCaches();
+        categoryItems = Array.isArray(items) ? items : [];
+        editingName = null;
+        renderList();
+        syncDropdownOptions(categories || categoryItems.map(x => x.name));
+
+        const filterEl = document.getElementById('categoryFilter');
+        if (filterEl && filterRename) {
+          if (filterRename.removed && filterEl.value === filterRename.removed) {
+            filterEl.value = '';
+          } else if (filterRename.from && filterRename.to && filterEl.value === filterRename.from) {
+            filterEl.value = filterRename.to;
+          }
+        }
+        if (typeof loadSubscriptions === 'function') {
+          await loadSubscriptions(false);
+        }
+      }
+
+      function openModal() {
+        editingName = null;
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        refreshCategories();
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+        editingName = null;
+      }
+
+      openBtn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (doneBtn) doneBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          if (editingName !== null) {
+            editingName = null;
+            renderList();
+          } else {
+            closeModal();
+          }
+        }
+      });
+
+      if (addForm && newInput) {
+        addForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          if (busy) return;
+          const name = newInput.value.trim();
+          if (!name) {
+            showToast('请输入分类名称', 'warning');
+            return;
+          }
+          busy = true;
+          try {
+            const res = await apiFetch('/api/categories', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ name })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) throw new Error(data.message || '添加分类失败');
+            newInput.value = '';
+            showToast('已添加分类「' + name + '」', 'success');
+            await afterMutate(data.categories, data.items, null);
+          } catch (err) {
+            if (err && err.message !== 'AUTH_EXPIRED') {
+              showToast((err && err.message) || '添加分类失败', 'error');
+            }
+          } finally {
+            busy = false;
+          }
+        });
+      }
+
+      async function commitRename(oldName, newName) {
+        if (busy) return;
+        const trimmed = String(newName || '').trim();
+        if (!trimmed) {
+          showToast('新分类名不能为空', 'warning');
+          return;
+        }
+        if (trimmed === oldName) {
+          editingName = null;
+          renderList();
+          return;
+        }
+        const existsTarget = categoryItems.some(x => x.name === trimmed);
+        if (existsTarget) {
+          const ok = confirm('分类「' + trimmed + '」已存在，确定将「' + oldName + '」合并进「' + trimmed + '」吗？关联订阅将自动同步并去重。');
+          if (!ok) return;
+        }
+        busy = true;
+        try {
+          const res = await apiFetch('/api/categories', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ oldName, newName: trimmed })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) throw new Error(data.message || '重命名失败');
+          const updated = Number(data.updatedSubscriptions) || 0;
+          const actionText = existsTarget ? '已合并到' : '已重命名为';
+          showToast('「' + oldName + '」' + actionText + '「' + trimmed + '」（同步更新 ' + updated + ' 条订阅）', 'success');
+          await afterMutate(data.categories, data.items, { from: oldName, to: trimmed });
+        } catch (err) {
+          if (err && err.message !== 'AUTH_EXPIRED') {
+            showToast((err && err.message) || '重命名失败', 'error');
+          }
+        } finally {
+          busy = false;
+        }
+      }
+
+      listEl.addEventListener('click', async function(e) {
+        const btn = e.target.closest('[data-cat-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-cat-action');
+        const name = btn.getAttribute('data-name') || '';
+
+        if (action === 'start-rename') {
+          editingName = name;
+          renderList();
+          return;
+        }
+        if (action === 'cancel-rename') {
+          editingName = null;
+          renderList();
+          return;
+        }
+        if (action === 'save-rename') {
+          const row = btn.closest('.cat-list-row');
+          const input = row && row.querySelector('.cat-rename-input');
+          await commitRename(name, input ? input.value : '');
+          return;
+        }
+        if (action === 'delete') {
+          if (busy) return;
+          const count = Number(btn.getAttribute('data-count')) || 0;
+          if (count > 0) {
+            const ok = confirm('分类「' + name + '」当前关联了 ' + count + ' 条订阅，删除后将自动从这些订阅中移除该标签（订阅本身不会被删除）。确定删除吗？');
+            if (!ok) return;
+          }
+          busy = true;
+          try {
+            const res = await apiFetch('/api/categories', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ name, removeFromSubscriptions: true })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) throw new Error(data.message || '删除分类失败');
+            const updated = Number(data.updatedSubscriptions) || 0;
+            const suffix = updated > 0 ? ('（已从 ' + updated + ' 条订阅移除标签）') : '';
+            showToast('已删除分类「' + name + '」' + suffix, 'success');
+            await afterMutate(data.categories, data.items, { removed: name });
+          } catch (err) {
+            if (err && err.message !== 'AUTH_EXPIRED') {
+              showToast((err && err.message) || '删除分类失败', 'error');
+            }
+          } finally {
+            busy = false;
+          }
+        }
+      });
+
+      listEl.addEventListener('keydown', function(e) {
+        if (!e.target.classList || !e.target.classList.contains('cat-rename-input')) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const oldName = e.target.getAttribute('data-old-name') || '';
+          commitRename(oldName, e.target.value);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          editingName = null;
+          renderList();
+        }
+      });
+    })();
   </script>
 
   <nav class="mobile-bottom-nav" aria-label="底部快捷导航">

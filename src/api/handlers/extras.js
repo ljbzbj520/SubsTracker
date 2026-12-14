@@ -20,7 +20,13 @@
 import * as remindersRepo from '../../data/reminders.repo.js';
 import * as notifyLogsRepo from '../../data/notification-logs.repo.js';
 import * as schedLogsRepo from '../../data/scheduler-logs.repo.js';
-import { getCategories, addCategory } from '../../data/categories.js';
+import {
+  addCategory,
+  deleteCategory,
+  listCategoriesWithUsage,
+  renameCategory,
+  validateCategoryName
+} from '../../data/categories.js';
 import { getNextFireTime } from '../../services/notify/reminder-engine.js';
 
 export const VERSION = '3.0.0';
@@ -106,15 +112,46 @@ export async function handleExtraRoutes(request, env, path) {
   // /categories
   if (path === '/categories') {
     if (method === 'GET') {
-      return json({ success: true, categories: await getCategories(env) });
+      const { categories, items } = await listCategoriesWithUsage(env);
+      return json({ success: true, categories, items });
     }
     if (method === 'POST') {
       let body;
       try { body = await request.json(); } catch { return json({ success: false, message: '请求体不是合法 JSON' }, 400); }
-      const name = body && body.name;
-      if (typeof name !== 'string' || !name.trim()) return json({ success: false, message: '分类名不能为空' }, 400);
-      await addCategory(env, name.trim());
-      return json({ success: true });
+      const checked = validateCategoryName(body && body.name);
+      if (!checked.ok) return json({ success: false, message: checked.message }, 400);
+      await addCategory(env, checked.name);
+      const { categories, items } = await listCategoriesWithUsage(env);
+      return json({ success: true, categories, items });
+    }
+    if (method === 'PUT') {
+      let body;
+      try { body = await request.json(); } catch { return json({ success: false, message: '请求体不是合法 JSON' }, 400); }
+      const oldName = typeof (body && body.oldName) === 'string' ? body.oldName.trim() : '';
+      const newCheck = validateCategoryName(body && body.newName);
+      if (!oldName) return json({ success: false, message: '原分类名不能为空' }, 400);
+      if (!newCheck.ok) return json({ success: false, message: newCheck.message }, 400);
+      const result = await renameCategory(env, oldName, newCheck.name);
+      return json({ success: true, ...result });
+    }
+    if (method === 'DELETE') {
+      const url = new URL(request.url);
+      let name = (url.searchParams.get('name') || '').trim();
+      let removeFromSubscriptions = url.searchParams.get('removeFromSubscriptions') !== 'false';
+      if (!name) {
+        try {
+          const body = await request.json();
+          if (body && typeof body.name === 'string') name = body.name.trim();
+          if (body && typeof body.removeFromSubscriptions === 'boolean') {
+            removeFromSubscriptions = body.removeFromSubscriptions;
+          }
+        } catch {
+          // 允许无请求体时走 query 参数校验报错
+        }
+      }
+      if (!name) return json({ success: false, message: '分类名不能为空' }, 400);
+      const result = await deleteCategory(env, name, { removeFromSubscriptions });
+      return json({ success: true, ...result });
     }
   }
 
