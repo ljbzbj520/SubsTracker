@@ -331,15 +331,130 @@
       }
     }
     @media (min-width: 768px) {
-      .table-container { overflow-x: auto; }
-      .responsive-table { min-width: 960px; }
-      .responsive-table td[data-label="操作"] { min-width: 16rem; }
+      .table-container {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+      }
+      .responsive-table { min-width: 920px; }
+      .responsive-table thead { background: #f8fafc; }
+      .responsive-table thead th {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        letter-spacing: 0.04em;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+      }
+      .responsive-table tbody td {
+        vertical-align: middle;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+      }
+      .responsive-table tbody tr {
+        transition: background-color 0.15s ease;
+      }
+      .responsive-table tbody tr:hover {
+        background-color: #f8faff;
+      }
+      .responsive-table tbody tr.d-row-active td:first-child { box-shadow: inset 3px 0 0 #10b981; }
+      .responsive-table tbody tr.d-row-soon td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+      .responsive-table tbody tr.d-row-expired td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+      .responsive-table tbody tr.d-row-disabled td:first-child { box-shadow: inset 3px 0 0 #9ca3af; }
+      .responsive-table tbody tr.d-row-disabled { opacity: 0.72; }
+      .responsive-table td[data-label="操作"] { min-width: 13.5rem; }
       .admin-toolbar-filters {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: 0.65rem;
+      }
+      html.dark .table-container {
+        border-color: #374151;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+      html.dark .responsive-table tbody tr:hover {
+        background-color: #263143 !important;
       }
     }
+
+    /* 桌面端柔和操作栏与悬浮「更多」下拉菜单 */
+    .d-action-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .d-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+    .d-act-btn:active { transform: scale(0.97); }
+    .d-more-btn {
+      width: 30px;
+      padding: 0;
+    }
+    .d-more-menu {
+      position: fixed;
+      z-index: 9990;
+      min-width: 148px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .d-more-menu.open { display: flex; }
+    .d-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #374151;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .d-menu-item i { width: 14px; text-align: center; }
+    .d-menu-item:hover { background: #f3f4f6; color: #111827; }
+    .d-menu-item.item-danger { color: #dc2626; }
+    .d-menu-item.item-danger:hover { background: #fef2f2; color: #b91c1c; }
+    .d-menu-divider {
+      height: 1px;
+      background: #f1f5f9;
+      margin: 3px 4px;
+    }
+    html.dark .d-more-menu {
+      background: #1f2937;
+      border-color: #374151;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+    html.dark .d-menu-item { color: #e5e7eb; }
+    html.dark .d-menu-item:hover { background: #374151; color: #ffffff; }
+    html.dark .d-menu-item.item-danger { color: #fca5a5; }
+    html.dark .d-menu-item.item-danger:hover { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+    html.dark .d-menu-divider { background: #374151; }
 
     /* === 移动端现代订阅卡片视图 (< 768px) === */
     .m-sub-card {
@@ -1204,7 +1319,7 @@
           </div>
           <p class="hidden md:block text-sm text-gray-500 mt-1">使用搜索与分类快速定位订阅，开启农历显示可同步查看农历日期</p>
         </div>
-        <button id="addSubscriptionBtn" class="btn-primary text-white px-3.5 py-2 md:px-4 rounded-lg md:rounded-md text-sm font-medium flex items-center flex-shrink-0">
+        <button id="addSubscriptionBtn" class="btn-primary text-white px-3.5 py-2 md:px-4 rounded-xl text-sm font-medium flex items-center flex-shrink-0">
           <i class="fas fa-plus mr-1.5 md:mr-2"></i><span class="md:hidden">添加</span><span class="hidden md:inline">添加新订阅</span>
         </button>
       </div>
@@ -1212,7 +1327,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 md:gap-4 w-full">
         <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 w-full lg:flex-1">
           <div class="relative flex-1 lg:max-w-md" style="min-width: 200px;">
-            <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注..." class="w-full pl-9 pr-8 py-2 border border-gray-300 rounded-xl md:rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+            <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注..." class="w-full pl-9 pr-8 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm shadow-sm">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
               <i class="fas fa-search text-xs md:text-sm"></i>
             </span>
@@ -1222,14 +1337,14 @@
           </div>
           <div class="admin-toolbar-filters">
             <div class="md:w-32">
-              <select id="modeFilter" aria-label="按模式筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+              <select id="modeFilter" aria-label="按模式筛选" class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm shadow-sm">
                 <option value="">全部模式</option>
                 <option value="cycle">循环订阅</option>
                 <option value="reset">到期重置</option>
               </select>
             </div>
             <div class="md:w-32">
-              <select id="statusFilter" aria-label="按状态筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+              <select id="statusFilter" aria-label="按状态筛选" class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm shadow-sm">
                 <option value="">全部状态</option>
                 <option value="active">正常</option>
                 <option value="soon">即将到期</option>
@@ -1238,14 +1353,14 @@
               </select>
             </div>
             <div class="md:w-40">
-              <select id="categoryFilter" aria-label="按分类筛选" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm">
+              <select id="categoryFilter" aria-label="按分类筛选" class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm shadow-sm">
                 <option value="">全部分类</option>
               </select>
             </div>
           </div>
         </div>
         <div class="flex items-center justify-between md:justify-end gap-2.5 px-0.5 md:px-0">
-          <select id="sortOrder" aria-label="排序方式" class="px-2.5 py-1.5 border border-gray-300 rounded-lg md:rounded-md bg-white text-xs md:text-sm text-gray-700 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+          <select id="sortOrder" aria-label="排序方式" class="px-3 py-2 border border-gray-200 rounded-xl bg-white text-xs md:text-sm text-gray-700 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 shadow-sm">
             <option value="expiry_asc">到期最近</option>
             <option value="monthly_desc">月均从高到低</option>
             <option value="amount_desc">单次金额从高到低</option>
@@ -1272,35 +1387,35 @@
     <div id="mobileSubscriptionList" class="md:hidden space-y-3"></div>
 
     <!-- 桌面端表格 (>= 768px) -->
-    <div class="hidden md:block table-container bg-white rounded-lg overflow-hidden">
+    <div class="hidden md:block table-container bg-white rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full divide-y divide-gray-200 responsive-table">
+        <table class="w-full divide-y divide-gray-100 responsive-table">
           <thead class="bg-gray-50">
             <tr>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 23%;">
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 21%;">
                 名称
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 13%;">
-                类型
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 17%;">
+                类型与周期
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 18%;">
-                到期 <i class="fas fa-sort-up ml-1 text-indigo-500" title="按到期时间升序排列"></i>
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 19%;">
+                到期
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 10%;">
                 金额
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 13%;">
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 12%;">
                 提醒
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 8%;">
                 状态
               </th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider" style="width: 13%;">
+              <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" style="width: 13%;">
                 操作
               </th>
             </tr>
           </thead>
-        <tbody id="subscriptionsBody" class="bg-white divide-y divide-gray-200">
+        <tbody id="subscriptionsBody" class="bg-white divide-y divide-gray-100">
         </tbody>
         </table>
       </div>
@@ -2554,24 +2669,29 @@ const lunarBiz = {
 
       filtered.forEach(subscription => {
         const row = document.createElement('tr');
-        row.className = subscription.isActive === false ? 'hover:bg-gray-50 bg-gray-100' : 'hover:bg-gray-50';
-
-        const calendarTypeHtml = subscription.useLunar
-          ? '<div class="text-xs text-purple-600 mt-1">日历类型：农历</div>'
-          : '<div class="text-xs text-gray-600 mt-1">日历类型：公历</div>';
-
         const { daysDiff, reminder, isExpired, isSoon } = computeSubTiming(subscription);
 
         let statusHtml = '';
+        let daysBadgeClass = 'd-ok';
+        let rowStateClass = 'd-row-active';
         if (!subscription.isActive) {
-          statusHtml = '<span class="px-2 py-1 text-xs font-medium rounded-full text-white bg-gray-500"><i class="fas fa-pause-circle mr-1"></i>已停用</span>';
+          statusHtml = '<span class="m-status-pill st-disabled"><i class="fas fa-pause-circle"></i>已停用</span>';
+          daysBadgeClass = 'd-disabled';
+          rowStateClass = 'd-row-disabled';
         } else if (isExpired) {
-          statusHtml = '<span class="px-2 py-1 text-xs font-medium rounded-full text-white bg-red-500"><i class="fas fa-exclamation-circle mr-1"></i>已过期</span>';
+          statusHtml = '<span class="m-status-pill st-expired"><i class="fas fa-exclamation-circle"></i>已过期</span>';
+          daysBadgeClass = 'd-expired';
+          rowStateClass = 'd-row-expired';
         } else if (isSoon) {
-          statusHtml = '<span class="px-2 py-1 text-xs font-medium rounded-full text-white bg-yellow-500"><i class="fas fa-exclamation-triangle mr-1"></i>即将到期</span>';
+          statusHtml = '<span class="m-status-pill st-soon"><i class="fas fa-exclamation-triangle"></i>即将到期</span>';
+          daysBadgeClass = 'd-soon';
+          rowStateClass = 'd-row-soon';
         } else {
-          statusHtml = '<span class="px-2 py-1 text-xs font-medium rounded-full text-white bg-green-500"><i class="fas fa-check-circle mr-1"></i>正常</span>';
+          statusHtml = '<span class="m-status-pill st-active"><i class="fas fa-check-circle"></i>正常</span>';
+          daysBadgeClass = 'd-ok';
+          rowStateClass = 'd-row-active';
         }
+        row.className = rowStateClass;
 
         let periodText = '';
         if (subscription.periodValue && subscription.periodUnit) {
@@ -2584,8 +2704,8 @@ const lunarBiz = {
         }
 
         const autoRenewIcon = subscription.autoRenew !== false
-          ? '<i class="fas fa-sync-alt text-blue-500 mr-1" title="自动续订"></i>'
-          : '<i class="fas fa-ban text-gray-400 mr-1" title="不自动续订"></i>';
+          ? '<i class="fas fa-sync-alt text-blue-500" title="自动续订"></i>'
+          : '<i class="fas fa-ban text-gray-400" title="不自动续订"></i>';
 
         let lunarExpiryText = '';
         let startLunarText = '';
@@ -2624,36 +2744,23 @@ const lunarBiz = {
           const notes = subscription.notes;
           if (notes.length > 50) {
             const truncatedNotes = escapeHtml(notes.substring(0, 50)) + '...';
-            notesHtml = '<div class="notes-container">' +
+            notesHtml = '<div class="notes-container mt-0.5">' +
               '<div class="notes-text text-xs text-gray-500" data-full-notes="' + escapeHtml(notes).replace(/"/g, '&quot;') + '">' +
                 truncatedNotes +
               '</div>' +
               '<div class="notes-tooltip"></div>' +
             '</div>';
           } else {
-            notesHtml = '<div class="text-xs text-gray-500">' + escapeHtml(notes) + '</div>';
+            notesHtml = '<div class="text-xs text-gray-500 mt-0.5">' + escapeHtml(notes) + '</div>';
           }
         }
 
-        // 构造HTML字符串 (减少了函数调用)
-        const nameHtml = createHoverText(subscription.name, 20, 'text-sm font-medium text-gray-900');
-        const typeHtml = createHoverText(subscription.customType || '其他', 15, 'text-sm text-gray-900');
-        const periodHtml = periodText ? createHoverText('周期: ' + periodText, 20, 'text-xs text-gray-500 mt-1') : '';
-        const modeLabel = (subscription.subscriptionMode === 'reset') ? '到期重置' : '循环订阅';
-        const modeIconClass = (subscription.subscriptionMode === 'reset') ? 'fa-hourglass-end' : 'fa-sync';
-        const modeColorClass = (subscription.subscriptionMode === 'reset') ? 'text-yellow-600' : 'text-blue-500';
-        const modeHtml = '<div class="text-xs ' + modeColorClass + ' mt-1"><i class="fas ' + modeIconClass + ' mr-1"></i>' + modeLabel + '</div>';
-
+        // 构造统一现代风格的桌面与移动端 HTML
+        const nameHtml = createHoverText(subscription.name, 22, 'text-sm font-semibold text-gray-900');
         const categoryTokens = normalizeCategoryTokens(subscription.category);
-        const categoryHtml = categoryTokens.length
-          ? '<div class="flex flex-wrap gap-2 mt-2">' + categoryTokens.map(cat =>
-              '<span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 text-xs rounded-full"><i class="fas fa-tag mr-1"></i>' + escapeHtml(cat) + '</span>'
-            ).join('') + '</div>'
-          : '';
 
-        // 复用外部的 format 对象
         const expiryDateText = formatDateInTimezone(subscription.expiryDate, globalTimezone);
-        const lunarHtml = lunarExpiryText ? createHoverText('农历: ' + lunarExpiryText, 25, 'text-xs text-blue-600 mt-1') : '';
+        const lunarHtml = lunarExpiryText ? '<div class="m-meta-lunar mt-0.5">' + escapeHtml(lunarExpiryText) + '</div>' : '';
 
         let daysLeftText = '';
         if (daysDiff < 0) {
@@ -2664,14 +2771,15 @@ const lunarBiz = {
           daysLeftText = '还剩 ' + daysDiff + ' 天';
         }
 
-        const startDateText = subscription.startDate
-          ? '开始: ' + formatDateInTimezone(subscription.startDate, globalTimezone) + (startLunarText ? ' (' + startLunarText + ')' : '')
+        const startDateShort = subscription.startDate
+          ? '始 ' + formatDateInTimezone(subscription.startDate, globalTimezone)
           : '';
-        const startDateHtml = startDateText ? createHoverText(startDateText, 30, 'text-xs text-gray-500 mt-1') : '';
+        const startDateHtml = startDateShort
+          ? '<div class="text-xs text-gray-400 mt-0.5" title="' + escapeHtml(startLunarText ? startDateShort + ' (' + startLunarText + ')' : startDateShort) + '">' + escapeHtml(startDateShort) + '</div>'
+          : '';
 
-        const reminderHtml = '<div class="text-sm text-gray-900"><i class="fas fa-bell mr-1 text-indigo-500"></i>' +
-          escapeHtml(reminder.displayText) + '</div>' +
-          '<div class="text-xs text-gray-400 mt-1">' + escapeHtml(reminder.subtitle || '精确日触发') + '</div>';
+        const reminderHtml = '<div class="text-xs font-medium text-gray-700 leading-relaxed"><i class="far fa-bell mr-1 text-indigo-400"></i>' +
+          escapeHtml(reminder.displayText) + '</div>';
 
         const currencySymbol = getCurrencySymbol(subscription.currency);
         const currencyCode = String(subscription.currency || 'CNY').trim().toUpperCase();
@@ -2685,11 +2793,28 @@ const lunarBiz = {
           ? '<div class="mt-1"><a href="' + safeManageUrl + '" target="_blank" rel="noopener noreferrer" class="m-manage-link"><i class="fas fa-external-link-alt"></i><span>管理页</span></a></div>'
           : '';
         const amountHtml = hasAmount
-          ? '<div class="flex items-center gap-1">' +
-              '<span class="text-xs text-gray-500 font-bold">' + escapeHtml(currencySymbol) + '</span>' +
-              '<span class="text-sm font-medium text-gray-900">' + Number(subscription.amount).toFixed(2) + '</span>' +
+          ? '<div class="flex items-baseline gap-0.5" style="font-variant-numeric:tabular-nums;">' +
+              '<span class="text-xs text-gray-500 font-semibold">' + escapeHtml(currencySymbol) + '</span>' +
+              '<span class="text-sm font-bold text-gray-900">' + Number(subscription.amount).toFixed(2) + '</span>' +
             '</div>' + cnyApproxHtml
           : '<span class="text-xs text-gray-400">未设置</span>';
+
+        const desktopChips = [];
+        if (subscription.customType) {
+          desktopChips.push('<span class="m-chip"><i class="fas fa-layer-group"></i>' + escapeHtml(subscription.customType) + '</span>');
+        }
+        if (periodText) {
+          desktopChips.push('<span class="m-chip">' + autoRenewIcon + '<span>每 ' + escapeHtml(periodText) + '</span></span>');
+        }
+        categoryTokens.forEach(cat => {
+          desktopChips.push('<span class="m-chip m-chip-indigo"><i class="fas fa-tag"></i>' + escapeHtml(cat) + '</span>');
+        });
+        if (subscription.subscriptionMode === 'reset') {
+          desktopChips.push('<span class="m-chip m-chip-yellow"><i class="fas fa-hourglass-end"></i>到期重置</span>');
+        }
+        if (subscription.useLunar) {
+          desktopChips.push('<span class="m-chip m-chip-purple"><i class="fas fa-moon"></i>农历周期</span>');
+        }
 
         const safeId = escapeHtml(subscription.id);
 
@@ -2699,20 +2824,15 @@ const lunarBiz = {
             notesHtml +
             manageLinkDesktopHtml +
           '</div></td>' +
-          '<td data-label="类型" class="px-4 py-3"><div class="td-content-wrapper space-y-1">' +
-            '<div class="flex items-center gap-1">' +
-              '<i class="fas fa-layer-group text-gray-400"></i>' +
-              typeHtml +
-            '</div>' +
-            (periodHtml ? '<div class="flex items-center gap-1">' + autoRenewIcon + periodHtml + '</div>' : '') +
-            modeHtml +
-            categoryHtml +
-            calendarTypeHtml +
+          '<td data-label="类型" class="px-4 py-3"><div class="td-content-wrapper">' +
+            '<div class="flex flex-wrap gap-1.5">' + (desktopChips.join('') || '<span class="text-xs text-gray-400">其他</span>') + '</div>' +
           '</div></td>' +
           '<td data-label="到期" class="px-4 py-3"><div class="td-content-wrapper">' +
-            '<div class="text-sm text-gray-900">' + escapeHtml(expiryDateText) + '</div>' +
+            '<div class="flex items-center flex-wrap gap-1.5">' +
+              '<span class="text-sm font-semibold text-gray-900" style="font-variant-numeric:tabular-nums;">' + escapeHtml(expiryDateText) + '</span>' +
+              '<span class="m-days-badge ' + daysBadgeClass + '">' + escapeHtml(daysLeftText) + '</span>' +
+            '</div>' +
             lunarHtml +
-            '<div class="text-xs text-gray-500 mt-1">' + escapeHtml(daysLeftText) + '</div>' +
             startDateHtml +
           '</div></td>' +
           '<td data-label="金额" class="px-4 py-3"><div class="td-content-wrapper">' +
@@ -2723,16 +2843,20 @@ const lunarBiz = {
           '</div></td>' +
           '<td data-label="状态" class="px-4 py-3"><div class="td-content-wrapper">' + statusHtml + '</div></td>' +
           '<td data-label="操作" class="px-4 py-3">' +
-            '<div class="action-buttons-wrapper">' +
-              '<button class="edit btn-primary text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '"><i class="fas fa-edit mr-1"></i>编辑</button>' +
-              '<button class="clone btn-clone text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '" title="克隆为新订阅"><i class="fas fa-copy mr-1"></i>克隆</button>' +
-              '<button class="view-history btn-history text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '" title="查看支付历史"><i class="fas fa-history mr-1"></i>历史</button>' +
-              '<button class="test-notify btn-info text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '"><i class="fas fa-paper-plane mr-1"></i>测试</button>' +
-              '<button class="renew-now btn-success text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '" title="立即续订一个周期"><i class="fas fa-sync-alt mr-1"></i>续订</button>' +
-              '<button class="delete btn-danger text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '"><i class="fas fa-trash-alt mr-1"></i>删除</button>' +
-              (subscription.isActive
-                ? '<button class="toggle-status btn-warning text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '" data-action="deactivate"><i class="fas fa-pause-circle mr-1"></i>停用</button>'
-                : '<button class="toggle-status btn-success text-white px-2 py-1 rounded text-xs whitespace-nowrap" data-id="' + safeId + '" data-action="activate"><i class="fas fa-play-circle mr-1"></i>启用</button>') +
+            '<div class="d-action-bar">' +
+              '<button type="button" class="edit d-act-btn m-act-primary" data-id="' + safeId + '"><i class="fas fa-edit"></i><span>编辑</span></button>' +
+              '<button type="button" class="renew-now d-act-btn m-act-success" data-id="' + safeId + '" title="立即续订一个周期"><i class="fas fa-sync-alt"></i><span>续订</span></button>' +
+              '<button type="button" class="view-history d-act-btn m-act-neutral" data-id="' + safeId + '" title="查看支付历史"><i class="fas fa-history"></i><span>历史</span></button>' +
+              '<button type="button" class="d-more-btn d-act-btn m-act-neutral" aria-expanded="false" aria-label="更多操作" title="更多操作"><i class="fas fa-ellipsis-h"></i></button>' +
+              '<div class="d-more-menu" role="menu">' +
+                '<button type="button" class="clone d-menu-item" data-id="' + safeId + '"><i class="fas fa-copy text-teal-600"></i><span>克隆为新订阅</span></button>' +
+                '<button type="button" class="test-notify d-menu-item" data-id="' + safeId + '"><i class="fas fa-paper-plane text-blue-500"></i><span>发送测试通知</span></button>' +
+                (subscription.isActive
+                  ? '<button type="button" class="toggle-status d-menu-item" data-id="' + safeId + '" data-action="deactivate"><i class="fas fa-pause-circle text-yellow-600"></i><span>停用订阅</span></button>'
+                  : '<button type="button" class="toggle-status d-menu-item" data-id="' + safeId + '" data-action="activate"><i class="fas fa-play-circle text-green-600"></i><span>启用订阅</span></button>') +
+                '<div class="d-menu-divider"></div>' +
+                '<button type="button" class="delete d-menu-item item-danger" data-id="' + safeId + '"><i class="fas fa-trash-alt"></i><span>删除订阅</span></button>' +
+              '</div>' +
             '</div>' +
           '</td>';
 
@@ -2745,22 +2869,7 @@ const lunarBiz = {
             ? 'is-disabled'
             : (isExpired ? 'is-expired' : (isSoon ? 'is-soon' : 'is-active'));
           card.className = 'm-sub-card ' + stateClass;
-
-          let mobileStatusPill = '';
-          let daysBadgeClass = 'd-ok';
-          if (!subscription.isActive) {
-            mobileStatusPill = '<span class="m-status-pill st-disabled"><i class="fas fa-pause-circle"></i>已停用</span>';
-            daysBadgeClass = 'd-disabled';
-          } else if (isExpired) {
-            mobileStatusPill = '<span class="m-status-pill st-expired"><i class="fas fa-exclamation-circle"></i>已过期</span>';
-            daysBadgeClass = 'd-expired';
-          } else if (isSoon) {
-            mobileStatusPill = '<span class="m-status-pill st-soon"><i class="fas fa-exclamation-triangle"></i>即将到期</span>';
-            daysBadgeClass = 'd-soon';
-          } else {
-            mobileStatusPill = '<span class="m-status-pill st-active"><i class="fas fa-check-circle"></i>正常</span>';
-            daysBadgeClass = 'd-ok';
-          }
+          const mobileStatusPill = statusHtml;
 
           const mobilePeriodSuffix = periodText
             ? '<div class="m-sub-period">' +
@@ -2859,6 +2968,55 @@ const lunarBiz = {
       });
 
       tbody.appendChild(fragment);
+
+      // 桌面端「更多 ⋯」悬浮菜单（fixed 智能防裁切定位 + 点击外侧/滚动/ESC 自动收起）
+      function closeAllDesktopMenus() {
+        document.querySelectorAll('.d-more-menu.open').forEach(menu => {
+          menu.classList.remove('open');
+          const btn = menu.parentElement && menu.parentElement.querySelector('.d-more-btn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      tbody.querySelectorAll('.d-more-btn').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const menu = btn.parentElement && btn.parentElement.querySelector('.d-more-menu');
+          if (!menu) return;
+          const willOpen = !menu.classList.contains('open');
+          closeAllDesktopMenus();
+          if (!willOpen) return;
+          menu.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          const rect = btn.getBoundingClientRect();
+          const menuWidth = menu.offsetWidth || 152;
+          const menuHeight = menu.offsetHeight || 168;
+          let left = rect.right - menuWidth;
+          if (left < 8) left = 8;
+          let top = rect.bottom + 6;
+          if (top + menuHeight > window.innerHeight - 10) {
+            top = Math.max(8, rect.top - menuHeight - 6);
+          }
+          menu.style.left = left + 'px';
+          menu.style.top = top + 'px';
+        });
+      });
+      tbody.querySelectorAll('.d-more-menu button').forEach(itemBtn => {
+        itemBtn.addEventListener('click', () => {
+          closeAllDesktopMenus();
+        });
+      });
+      if (!window.__desktopMenuGlobalBound) {
+        window.__desktopMenuGlobalBound = true;
+        document.addEventListener('click', (ev) => {
+          if (ev.target && ev.target.closest && ev.target.closest('.d-action-bar')) return;
+          closeAllDesktopMenus();
+        });
+        window.addEventListener('scroll', closeAllDesktopMenus, { passive: true, capture: true });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') closeAllDesktopMenus();
+        });
+      }
+
       if (mobileList) {
         mobileList.appendChild(mobileFragment);
         mobileList.querySelectorAll('.m-more-toggle').forEach(btn => {

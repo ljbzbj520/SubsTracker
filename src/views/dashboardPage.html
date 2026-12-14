@@ -8,8 +8,8 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   ${themeResources}  <style>
-    .stat-card{background:white;border-radius:12px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.1);transition:transform 0.2s,box-shadow 0.2s}
-    .stat-card:hover{transform:translateY(-4px);box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+    .stat-card{background:white;border-radius:16px;padding:1.35rem;border:1px solid rgba(15,23,42,0.06);box-shadow:0 2px 10px rgba(15,23,42,0.04);transition:transform 0.2s,box-shadow 0.2s}
+    .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,0.08)}
     .stat-card-header{color:#6b7280;font-size:0.875rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem}
     .stat-card-value{font-size:2rem;font-weight:700;color:#1f2937;margin-bottom:0.25rem}
     .stat-card-subtitle{color:#9ca3af;font-size:0.875rem}
@@ -44,7 +44,8 @@
     /* === Dashboard 暗黑模式修复 === */
     html.dark .stat-card {
       background: #1f2937; /* 深色卡片背景 */
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+      border-color: #374151;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
     html.dark .stat-card-header { color: #9ca3af; }
     html.dark .stat-card-value { color: #f3f4f6; } /* 白色文字 */
@@ -177,11 +178,11 @@
       <div class="loading-skeleton"></div>
     </div>
 
-    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-clock text-yellow-500"></i>
-          <h3 class="text-base md:text-lg font-medium text-gray-900">即将续费</h3>
+          <h3 class="text-base md:text-lg font-semibold text-gray-900">即将续费</h3>
         </div>
         <div id="upcomingWindowTabs" class="window-tabs" role="tablist" aria-label="续费时间窗口">
           <button type="button" class="window-tab active" data-days="7">7天</button>
@@ -194,11 +195,11 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-calendar-check text-blue-500"></i>
-          <h3 class="text-base md:text-lg font-medium text-gray-900">最近支付</h3>
+          <h3 class="text-base md:text-lg font-semibold text-gray-900">最近支付</h3>
         </div>
         <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">过去7天</span>
       </div>
@@ -208,11 +209,11 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-5 md:mb-6">
-      <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
-        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
             <i class="fas fa-chart-bar text-purple-500"></i>
-            <h3 class="text-base md:text-lg font-medium text-gray-900">按类型支出排行</h3>
+            <h3 class="text-base md:text-lg font-semibold text-gray-900">按类型支出排行</h3>
           </div>
           <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
         </div>
@@ -221,11 +222,11 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
-        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
             <i class="fas fa-folder text-green-500"></i>
-            <h3 class="text-base md:text-lg font-medium text-gray-900">按分类支出统计</h3>
+            <h3 class="text-base md:text-lg font-semibold text-gray-900">按分类支出统计</h3>
           </div>
           <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">年度统计 (折合CNY)</span>
         </div>
@@ -235,11 +236,11 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden mb-5 md:mb-6">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-5 md:mb-6">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-history text-indigo-500"></i>
-          <h3 class="text-base md:text-lg font-medium text-gray-900">自动提醒任务状态</h3>
+          <h3 class="text-base md:text-lg font-semibold text-gray-900">自动提醒任务状态</h3>
         </div>
         <span class="px-2.5 py-0.5 md:px-3 md:py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full whitespace-nowrap">Cron 可观测性</span>
       </div>
@@ -248,11 +249,11 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl md:rounded-lg shadow-md overflow-hidden">
-      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div class="px-4 md:px-6 py-3.5 md:py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-stream text-indigo-500"></i>
-          <h3 class="text-base md:text-lg font-medium text-gray-900">自动提醒任务历史</h3>
+          <h3 class="text-base md:text-lg font-semibold text-gray-900">自动提醒任务历史</h3>
           <span id="schedulerHistoryCount" class="text-xs text-gray-500"></span>
         </div>
         <label class="inline-flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none">

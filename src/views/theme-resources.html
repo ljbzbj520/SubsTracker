@@ -143,6 +143,21 @@
   }
 
   /* === 全站移动端底部 Tab 导航栏 (< 768px) === */
+  @media (min-width: 768px) {
+    nav.bg-white.shadow-md {
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    nav .border-indigo-600 {
+      border-bottom-color: transparent !important;
+      background: #eef2ff;
+      border-radius: 10px !important;
+      font-weight: 600 !important;
+    }
+    html.dark nav .border-indigo-600 {
+      background: rgba(99, 102, 241, 0.24);
+      color: #c7d2fe !important;
+    }
+  }
   .mobile-bottom-nav {
     display: none;
   }

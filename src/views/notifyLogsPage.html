@@ -20,9 +20,9 @@
     html.dark .row-failed  { background-color: rgba(239,68,68,0.08) !important; }
     .raw-pre { white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow: auto; }
     /* 概览卡片 hover 与 admin 一致 */
-    .stat-card { background: #fff; border-radius: 12px; padding: 1rem 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
-    html.dark .stat-card { background: var(--dark-bg-secondary); }
+    .stat-card { background: #fff; border-radius: 16px; border: 1px solid rgba(15, 23, 42, 0.06); padding: 1rem 1.25rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); transition: transform 0.2s, box-shadow 0.2s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+    html.dark .stat-card { background: var(--dark-bg-secondary); border-color: #374151; }
     /* 移动端通知历史卡片 */
     .m-log-card {
       position: relative;
@@ -197,7 +197,7 @@
     </div>
 
     <!-- 筛选条 -->
-    <div class="bg-white rounded-xl md:rounded-lg shadow-md p-3 md:p-4 mb-4 md:mb-6">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-3.5 md:p-4 mb-4 md:mb-6">
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5 md:gap-3">
         <div class="col-span-2 md:col-span-1">
           <label class="block text-xs font-medium text-gray-600 mb-1">订阅</label>
@@ -253,8 +253,8 @@
     </div>
 
     <!-- 调度日志快速预览 -->
-    <details class="bg-white rounded-xl md:rounded-lg shadow-md mb-4 md:mb-6">
-      <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl md:rounded-lg">
+    <details class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-4 md:mb-6">
+      <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-2xl">
         <i class="fas fa-clock text-indigo-600 mr-2"></i>最近 10 次定时任务执行
         <span class="text-xs text-gray-500 ml-2">点击展开</span>
       </summary>
@@ -272,7 +272,7 @@
     </div>
 
     <!-- 桌面端主表格 (>= 768px) -->
-    <div class="hidden md:block bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
           <thead class="bg-gray-50">
