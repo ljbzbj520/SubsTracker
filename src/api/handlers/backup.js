@@ -16,9 +16,30 @@ import { sanitizeNotificationHours } from '../utils.js';
 import * as subRepo from '../../data/subscriptions.repo.js';
 import * as remindersRepo from '../../data/reminders.repo.js';
 import { getCategories } from '../../data/categories.js';
+import { getTypes } from '../../data/types.js';
 import { putKVJson } from '../../data/kv.js';
 import { SECRET_FIELDS } from './config.js';
 import { VERSION } from './extras.js';
+
+/**
+ * 清洗导入订阅的 manageUrl（仅允许 http/https，防恶意备份注入 javascript: URL）
+ * @param {any} raw
+ * @returns {string}
+ */
+function sanitizeImportedManageUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return '';
+}
 
 const BACKUP_FORMAT = 'substracker-backup';
 const BACKUP_VERSION = 1;
@@ -85,9 +106,12 @@ export async function handleExportBackup(request, env) {
       url.searchParams.get('includeSecrets') === '1' ||
       url.searchParams.get('includeSecrets') === 'true';
 
-    const config = await getConfig(env);
-    const categories = await getCategories(env);
-    const subscriptions = await subRepo.listAll(env);
+    const [config, categories, types, subscriptions] = await Promise.all([
+      getConfig(env),
+      getCategories(env),
+      getTypes(env),
+      subRepo.listAll(env)
+    ]);
 
     /** @type {Record<string, any[]>} */
     const reminderRules = {};
@@ -113,6 +137,7 @@ export async function handleExportBackup(request, env) {
       exportedAt: new Date().toISOString(),
       includeSecrets,
       config: buildExportConfig(config, includeSecrets),
+      types,
       categories,
       subscriptions: cleanSubs,
       reminderRules
@@ -288,9 +313,13 @@ export async function handleImportBackup(request, env) {
     /** @type {Array<{ subId: string, rules: any[] }>} */
     const rulesToWrite = [];
 
-    // 先在内存中规范化提醒规则并同步 legacy 提醒字段，避免逐条回写引发大量 KV 子请求
+    // 先在内存中规范化提醒规则、清洗 manageUrl 并同步 legacy 提醒字段，避免逐条回写引发大量 KV 子请求
     const subsToWrite = incomingSubs.map((sub) => {
       const { reminderRules: inlineRules, reminderRulesSummary: _rs, ...rest } = sub;
+      const sanitizedRest =
+        rest.manageUrl !== undefined
+          ? { ...rest, manageUrl: sanitizeImportedManageUrl(rest.manageUrl) }
+          : rest;
       let rules = Array.isArray(rulesMap[sub.id]) ? rulesMap[sub.id] : null;
       if (!rules && Array.isArray(inlineRules)) rules = inlineRules;
       if (rules !== null) {
@@ -299,14 +328,14 @@ export async function handleImportBackup(request, env) {
         importedRules += normalized.length;
         const legacy = remindersRepo.deriveLegacyFromRules(normalized);
         return {
-          ...rest,
+          ...sanitizedRest,
           reminderUnit: legacy.unit,
           reminderValue: legacy.value,
           reminderDays: legacy.unit === 'day' ? legacy.value : undefined,
           reminderHours: legacy.unit === 'hour' ? legacy.value : undefined
         };
       }
-      return rest;
+      return sanitizedRest;
     });
 
     const oldIdsBeforeReplace = mode === 'replace' ? await subRepo.listIds(env) : [];
@@ -327,6 +356,26 @@ export async function handleImportBackup(request, env) {
     if (mode === 'replace') {
       const removedIds = oldIdsBeforeReplace.filter((id) => !incomingIdSet.has(id));
       await Promise.all(removedIds.map((id) => remindersRepo.clearForSubscription(env, id)));
+    }
+
+    // 订阅类型
+    let importedTypes = 0;
+    if (Array.isArray(backup.types)) {
+      const typesList = [
+        ...new Set(
+          backup.types
+            .filter((t) => typeof t === 'string' && t.trim())
+            .map((t) => t.trim())
+        )
+      ];
+      importedTypes = typesList.length;
+      if (mode === 'replace') {
+        await putKVJson(env, 'types', typesList.sort());
+      } else {
+        const existingTypes = await getTypes(env);
+        const set = new Set([...existingTypes, ...typesList]);
+        await putKVJson(env, 'types', [...set].sort());
+      }
     }
 
     // 分类
@@ -362,6 +411,7 @@ export async function handleImportBackup(request, env) {
       stats: {
         subscriptions: importedSubs,
         reminderRules: importedRules,
+        types: importedTypes,
         categories: importedCategories,
         configRestored: !!backup.config,
         secretsApplied: includeSecrets

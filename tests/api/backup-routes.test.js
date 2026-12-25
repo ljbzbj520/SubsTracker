@@ -63,6 +63,7 @@ describe('GET /api/backup', () => {
       remindersRepo.normalizeRule({ type: 'before_expiry', value: 30, unit: 'days' })
     ]);
     await putKVJson(env, 'categories', ['视频']);
+    await putKVJson(env, 'types', ['流媒体']);
 
     const res = await app.request('/api/backup', { headers: { Cookie: cookie } }, env);
     expect(res.status).toBe(200);
@@ -77,6 +78,7 @@ describe('GET /api/backup', () => {
     expect(backup.subscriptions[0].name).toBe('Netflix');
     expect(backup.reminderRules.s1[0].value).toBe(30);
     expect(backup.categories).toContain('视频');
+    expect(backup.types).toContain('流媒体');
   });
 
   it('includeSecrets=1 时导出渠道 Token 但绝不导出 ADMIN_PASSWORD 与 JWT_SECRET', async () => {
@@ -105,11 +107,13 @@ describe('POST /api/restore', () => {
       format: 'substracker-backup',
       version: 1,
       config: { TIMEZONE: 'Asia/Tokyo', TG_CHAT_ID: '999' },
+      types: ['云服务'],
       categories: ['工具'],
       subscriptions: [
         {
           id: 'new-1',
           name: 'Imported',
+          manageUrl: 'javascript:alert(1)',
           expiryDate: '2026-10-01T00:00:00.000Z',
           isActive: true
         }
@@ -131,9 +135,14 @@ describe('POST /api/restore', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
+    expect(body.stats.types).toBe(1);
 
     const all = await subRepo.listAll(env);
     expect(all.map((s) => s.id).sort()).toEqual(['keep-me', 'new-1']);
+    const importedSub = all.find((s) => s.id === 'new-1');
+    expect(importedSub?.manageUrl).toBe('');
+    const savedTypes = JSON.parse((await env.SUBSCRIPTIONS_KV.get('types')) || '[]');
+    expect(savedTypes).toContain('云服务');
     const rules = await remindersRepo.listForSubscription(env, 'new-1');
     expect(rules[0].value).toBe(5);
 

@@ -4188,6 +4188,7 @@ const lunarBiz = {
 
             if (response.ok && result.success) {
                 showToast(result.message || '续订成功', 'success');
+                try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
                 closeRenewFormModal();
                 await loadSubscriptions(false);
             } else {
@@ -4396,6 +4397,7 @@ const lunarBiz = {
 
             if (response.ok && result.success) {
                 showToast(result.message || '支付记录已删除', 'success');
+                try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
                 closePaymentHistoryModal();
                 await loadSubscriptions(false);
             } else {
@@ -4538,6 +4540,7 @@ const lunarBiz = {
 
             if (response.ok && result.success) {
                 showToast(result.message || '支付记录已更新', 'success');
+                try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
                 closeEditPaymentModal();
                 closePaymentHistoryModal();
                 await loadSubscriptions(false);
@@ -4596,7 +4599,9 @@ const lunarBiz = {
                 updatedAt: new Date().toISOString()
               });
             }
+            writeSubsSnapshot(subscriptionsCache);
           }
+          try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
           showToast((isActivate ? '启用' : '停用') + '成功', 'success');
           renderSubscriptionTable();
         } else {
@@ -5266,7 +5271,7 @@ const lunarBiz = {
       if (!raw) return [];
       const seen = new Set();
       const result = [];
-      String(raw).split('/').forEach(part => {
+      String(raw).split(categorySeparator).forEach(part => {
         const cleaned = part.trim();
         if (cleaned && !seen.has(cleaned)) {
           seen.add(cleaned);
@@ -5279,7 +5284,7 @@ const lunarBiz = {
     function getActiveMultiTagQuery(raw) {
       if (!raw) return '';
       const str = String(raw);
-      const parts = str.split('/');
+      const parts = str.split(categorySeparator);
       return (parts[parts.length - 1] || '').trim();
     }
 
@@ -5359,7 +5364,7 @@ const lunarBiz = {
 
         if (cur.multiple) {
           const raw = String(input.value || '');
-          const parts = raw.split('/');
+          const parts = raw.split(categorySeparator);
           const trailing = (parts[parts.length - 1] || '').trim();
           const allKnown = new Set(list._dropdownOptions || []);
           let tags = parseMultiTagValue(raw);
@@ -6039,6 +6044,7 @@ const lunarBiz = {
         
         if (response.ok) {
           showToast('删除成功', 'success');
+          try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
           loadSubscriptions(false);
         } else {
           const error = await response.json().catch(() => ({}));

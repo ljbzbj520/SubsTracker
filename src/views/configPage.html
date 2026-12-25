@@ -2090,6 +2090,10 @@
             throw new Error(result.message || ('HTTP ' + res.status));
           }
           const stats = result.stats || {};
+          try {
+            sessionStorage.removeItem('substracker_subs_cache_v1');
+            sessionStorage.removeItem('substracker_dashboard_cache_v1');
+          } catch (_) { /* ignore */ }
           showToast(
             '恢复成功：订阅 ' + (stats.subscriptions || 0) +
             ' 条，规则 ' + (stats.reminderRules || 0) + ' 条',

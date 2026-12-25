@@ -46,6 +46,7 @@ async function testSingleSubscriptionNotification(id, env) {
     const amountText = formattedAmount ? `\n金额: ${formattedAmount}/周期` : '';
 
     const categoryText = subscription.category ? subscription.category : '未分类';
+    const manageUrlLine = subscription.manageUrl ? `\n管理链接: ${subscription.manageUrl}` : '';
 
     const commonContent = `**订阅详情**
 类型: ${subscription.customType || '其他'}${amountText}
@@ -53,7 +54,7 @@ async function testSingleSubscriptionNotification(id, env) {
 日历类型: ${calendarType}
 到期日期: ${formattedExpiryDate}${lunarExpiryText}
 自动续期: ${autoRenewText}
-备注: ${subscription.notes || '无'}
+备注: ${subscription.notes || '无'}${manageUrlLine}
 发送时间: ${currentTime}
 当前时区: ${formatTimezoneDisplay(timezone)}`;
 
