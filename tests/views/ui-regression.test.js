@@ -176,6 +176,11 @@ describe('adminPage 回归检查', () => {
     expect(adminPage).toContain('id="manageCategoriesBtn"');
     expect(adminPage).toContain('id="typeFilter"');
     expect(adminPage).toContain('id="categoryManagerModal"');
+    expect(adminPage).toContain('id="customTypeQuickChips"');
+    expect(adminPage).toContain('id="categoryQuickChips"');
+    expect(adminPage).toContain('id="customTypeDropdownToggle"');
+    expect(adminPage).toContain('id="categoryDropdownToggle"');
+    expect(adminPage).toContain('parseMultiTagValue');
     expect(adminPage.indexOf('data-tax-tab="types"')).toBeGreaterThan(-1);
     expect(adminPage.indexOf('data-tax-tab="types"')).toBeLessThan(adminPage.indexOf('data-tax-tab="categories"'));
     expect(dashboardPage()).toContain('id="hideSkippedLogs"');

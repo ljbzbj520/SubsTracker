@@ -1,10 +1,13 @@
 
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f9fc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   /* === Stripe Design System Tokens (DESIGN.md: stripe) === */
   :root {
+    color-scheme: light dark;
     --stripe-primary: #533afd;
     --stripe-primary-deep: #4434d4;
     --stripe-primary-press: #2e2b8c;
@@ -49,6 +52,7 @@
   }
 
   html.dark {
+    color-scheme: dark;
     --stripe-primary: #6c5cff;
     --stripe-primary-deep: #5a48f5;
     --stripe-primary-press: #4636d4;
@@ -99,7 +103,7 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 260px;
+    height: 190px;
     pointer-events: none;
     z-index: 0;
     background-image:
@@ -155,6 +159,9 @@
     position: sticky !important;
     top: 0;
     z-index: 45 !important;
+  }
+  nav.bg-white .h-16 {
+    height: 3.25rem !important;
   }
   nav .fa-calendar-check {
     display: inline-flex;
@@ -545,16 +552,27 @@
     function applyTheme(mode) {
       const html = document.documentElement;
       const isSystemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (mode === 'dark' || (mode === 'system' && isSystemDark)) {
+      const isDark = mode === 'dark' || (mode === 'system' && isSystemDark);
+      if (isDark) {
         html.classList.add('dark');
       } else {
         html.classList.remove('dark');
       }
+      const csMeta = document.querySelector('meta[name="color-scheme"]');
+      if (csMeta) csMeta.content = mode === 'system' ? 'light dark' : mode;
+      const tcMeta = document.querySelector('meta[name="theme-color"]');
+      if (tcMeta) tcMeta.content = isDark ? '#091220' : '#f6f9fc';
       syncThemeButtons();
     }
 
     const savedTheme = safeGetStorage('themeMode') || 'system';
     applyTheme(savedTheme);
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'themeMode') {
+        applyTheme(e.newValue || 'system');
+      }
+    });
 
     if (window.matchMedia) {
       const mql = window.matchMedia('(prefers-color-scheme: dark)');

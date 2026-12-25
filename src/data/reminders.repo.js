@@ -239,7 +239,7 @@ export function deriveLegacyFromRules(rules) {
   const befores = list.filter((r) => r.type === 'before_expiry');
   if (befores.length > 0) {
     const toHours = (r) => Number(r.value) * (r.unit === 'hours' ? 1 : 24);
-    const sorted = [...befores].sort((a, b) => toHours(b) - toHours(a));
+    const sorted = befores.toSorted((a, b) => toHours(b) - toHours(a));
     const top = sorted[0];
     const unit = top.unit === 'hours' ? 'hour' : 'day';
     return { unit, value: Number.isFinite(top.value) ? top.value : 7 };

@@ -721,7 +721,7 @@ async function deletePaymentRecord(subscriptionId, paymentId, env) {
     let newLastPaymentDate = subscription.lastPaymentDate;
 
     if (paymentHistory.length > 0) {
-      const sortedByPeriodEnd = [...paymentHistory].sort((a, b) => {
+      const sortedByPeriodEnd = paymentHistory.toSorted((a, b) => {
         const dateA = a.periodEnd ? new Date(a.periodEnd) : new Date(0);
         const dateB = b.periodEnd ? new Date(b.periodEnd) : new Date(0);
         return Number(dateB) - Number(dateA);
@@ -731,7 +731,7 @@ async function deletePaymentRecord(subscriptionId, paymentId, env) {
         newExpiryDate = sortedByPeriodEnd[0].periodEnd;
       }
 
-      const sortedByDate = [...paymentHistory].sort(
+      const sortedByDate = paymentHistory.toSorted(
         (a, b) => Number(new Date(b.date)) - Number(new Date(a.date))
       );
       newLastPaymentDate = sortedByDate[0].date;
@@ -794,7 +794,7 @@ async function updatePaymentRecord(subscriptionId, paymentId, paymentData, env) 
       note: paymentData.note !== undefined ? paymentData.note : paymentHistory[paymentIndex].note
     };
 
-    const sortedPayments = [...paymentHistory].sort(
+    const sortedPayments = paymentHistory.toSorted(
       (a, b) => Number(new Date(b.date)) - Number(new Date(a.date))
     );
     const newLastPaymentDate = sortedPayments[0].date;
