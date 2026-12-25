@@ -4640,6 +4640,8 @@ const lunarBiz = {
     }
 
     function closeSubscriptionModal() {
+      ++editModalReqSeq;
+      isEditingLoading = false;
       if (window.__startDatePickerInst && typeof window.__startDatePickerInst.hide === 'function') window.__startDatePickerInst.hide();
       if (window.__expiryDatePickerInst && typeof window.__expiryDatePickerInst.hide === 'function') window.__expiryDatePickerInst.hide();
       closeAllCustomDropdowns();
@@ -4648,6 +4650,7 @@ const lunarBiz = {
     }
     
     document.getElementById('addSubscriptionBtn').addEventListener('click', () => {
+      ++editModalReqSeq;
       isEditingLoading = false;
       document.getElementById('modalTitle').textContent = '添加新订阅';
       document.getElementById('subscriptionModal').classList.remove('hidden');
@@ -4685,14 +4688,17 @@ const lunarBiz = {
       const button = e.target.closest('button') || e.target;
       const id = button && button.dataset.id;
       if (!id) return;
+      const reqSeq = ++editModalReqSeq;
       const original = button.innerHTML;
       button.disabled = true;
       button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
       isEditingLoading = true;
       try {
         const response = await apiFetch('/api/subscriptions/' + id);
+        if (reqSeq !== editModalReqSeq) return;
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const subscription = await response.json();
+        if (reqSeq !== editModalReqSeq) return;
         if (!subscription || !subscription.id) {
           showToast('读取订阅失败', 'error');
           return;
@@ -5372,12 +5378,13 @@ const lunarBiz = {
           if (tags.includes(val)) {
             tags = tags.filter(t => t !== val);
           } else {
-            // 若在下拉过滤中输入了半截词（非已有完整标签），选择时替换为完整标签
-            if (!fromChip && trailing && !allKnown.has(trailing) && tags.length > 0 && tags[tags.length - 1] === trailing) {
+            // 仅当下拉列表由键盘打字触发过滤时，才将末尾未完成的半截过滤词替换为点选的完整标签
+            if (Boolean(list._isTypingFilter) && !fromChip && trailing && !allKnown.has(trailing) && tags.length > 0 && tags[tags.length - 1] === trailing) {
               tags = tags.slice(0, -1);
             }
             if (!tags.includes(val)) tags.push(val);
           }
+          list._isTypingFilter = false;
           input.value = tags.join(' / ');
         } else {
           if (fromChip && input.value.trim() === val) {
@@ -5485,6 +5492,7 @@ const lunarBiz = {
         const openFullList = (e) => {
           if (e) e.stopPropagation();
           closeAllCustomDropdowns();
+          list._isTypingFilter = false;
           renderItems('');
           list.classList.add('show');
           setToggleState(true);
@@ -5495,6 +5503,7 @@ const lunarBiz = {
         input.addEventListener('input', () => {
           const cur = list._dropdownConfig || {};
           const query = cur.multiple ? getActiveMultiTagQuery(input.value) : input.value.trim();
+          list._isTypingFilter = Boolean(query);
           renderChips();
           renderItems(query);
           list.classList.add('show');
@@ -5502,6 +5511,7 @@ const lunarBiz = {
         });
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            list._isTypingFilter = false;
             list.classList.remove('show');
             setToggleState(false);
           }
@@ -5513,6 +5523,7 @@ const lunarBiz = {
             e.stopPropagation();
             const isOpen = list.classList.contains('show');
             closeAllCustomDropdowns();
+            list._isTypingFilter = false;
             if (!isOpen) {
               renderItems('');
               list.classList.add('show');
@@ -5831,6 +5842,10 @@ const lunarBiz = {
       }
       if (document.getElementById('renewFormModal')) {
         window.closeRenewFormModal();
+        return;
+      }
+      const catMgrModal = document.getElementById('categoryManagerModal');
+      if (catMgrModal && !catMgrModal.classList.contains('hidden')) {
         return;
       }
       const modal = document.getElementById('subscriptionModal');
@@ -6539,7 +6554,7 @@ const lunarBiz = {
         }
       }
 
-      function syncTabChrome() {
+      function syncTabChrome(resetInput) {
         const meta = currentMeta();
         if (tabBar) {
           tabBar.querySelectorAll('[data-tax-tab]').forEach(function(btn) {
@@ -6552,15 +6567,15 @@ const lunarBiz = {
         if (listCardTitle) listCardTitle.textContent = meta.listTitle;
         if (newInput) {
           newInput.placeholder = meta.placeholder;
-          newInput.value = '';
+          if (resetInput) newInput.value = '';
         }
         if (hintText) hintText.textContent = meta.hint;
         if (typeTabCount) typeTabCount.textContent = String((store.types || []).length);
         if (catTabCount) catTabCount.textContent = String((store.categories || []).length);
       }
 
-      function renderList() {
-        syncTabChrome();
+      function renderList(resetInput) {
+        syncTabChrome(Boolean(resetInput));
         const items = currentItems();
         const meta = currentMeta();
         if (!items.length) {
@@ -6660,7 +6675,7 @@ const lunarBiz = {
       function openModal() {
         activeTab = 'types';
         editingName = null;
-        syncTabChrome();
+        syncTabChrome(true);
         modal.classList.remove('hidden');
         if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
         refreshAll();
@@ -6686,7 +6701,7 @@ const lunarBiz = {
           if (!nextTab || nextTab === activeTab || !MODE_META[nextTab]) return;
           activeTab = nextTab;
           editingName = null;
-          renderList();
+          renderList(true);
         });
       }
       document.addEventListener('keydown', function(e) {

@@ -430,6 +430,10 @@
           tpOpt.value = 'thirdparty';
           tpOpt.textContent = '第三方 API';
           select.appendChild(tpOpt);
+          const mrOpt = document.createElement('option');
+          mrOpt.value = 'monthly-report';
+          mrOpt.textContent = '月度账单汇总';
+          select.appendChild(mrOpt);
         }
         if (Array.isArray(list)) {
           for (const s of list) {

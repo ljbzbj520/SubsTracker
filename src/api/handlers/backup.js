@@ -124,8 +124,12 @@ export async function handleExportBackup(request, env) {
       reminderRules[sub.id] = rules;
     }
 
-    // 导出体不附带运行时附加字段
+    // 导出体不附带运行时附加字段；同时将订阅在用 customType 合并进 types，防止历史未入库类型丢失
+    const mergedTypesSet = new Set(Array.isArray(types) ? types : []);
     const cleanSubs = subscriptions.map((sub) => {
+      if (sub && typeof sub.customType === 'string' && sub.customType.trim()) {
+        mergedTypesSet.add(sub.customType.trim());
+      }
       const { reminderRules: _rr, reminderRulesSummary: _rs, ...rest } = sub || {};
       return rest;
     });
@@ -137,7 +141,7 @@ export async function handleExportBackup(request, env) {
       exportedAt: new Date().toISOString(),
       includeSecrets,
       config: buildExportConfig(config, includeSecrets),
-      types,
+      types: Array.from(mergedTypesSet).sort(),
       categories,
       subscriptions: cleanSubs,
       reminderRules
