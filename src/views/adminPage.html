@@ -434,16 +434,87 @@
         max-width: none;
       }
       .admin-toolbar-filters {
-        display: grid;
+        display: none;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
+        gap: 0.45rem;
         width: 100%;
+      }
+      .admin-toolbar-filters.is-open {
+        display: grid;
       }
       .admin-toolbar-filters select {
         font-size: 0.8125rem;
-        padding: 0.5rem 0.5rem;
-        border-radius: 0.625rem;
+        padding: 0.45rem 0.5rem;
+        border-radius: 0.5rem;
       }
+    }
+    .mobile-filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.38rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--stripe-hairline);
+      background: var(--stripe-canvas);
+      color: var(--stripe-ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mobile-filter-toggle.is-active {
+      border-color: var(--stripe-primary);
+      background: var(--stripe-primary-subdued);
+      color: var(--stripe-primary);
+    }
+    .mobile-filter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--stripe-primary);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .reset-filters-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.34rem 0.6rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(234, 34, 97, 0.24);
+      background: rgba(234, 34, 97, 0.08);
+      color: var(--stripe-ruby);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .reset-filters-btn:hover {
+      background: rgba(234, 34, 97, 0.14);
+      border-color: rgba(234, 34, 97, 0.4);
+    }
+    html.dark .mobile-filter-toggle {
+      background: var(--dark-bg-elevated);
+      border-color: var(--dark-border);
+      color: var(--dark-text-secondary);
+    }
+    html.dark .mobile-filter-toggle.is-active {
+      background: rgba(108, 92, 255, 0.2);
+      border-color: #6c5cff;
+      color: #c4b5fd;
+    }
+    html.dark .reset-filters-btn {
+      background: rgba(255, 87, 137, 0.14);
+      border-color: rgba(255, 87, 137, 0.3);
+      color: #ff7a9f;
     }
     @media (min-width: 768px) {
       .table-container {
@@ -1788,16 +1859,23 @@
 
       <div class="admin-toolbar-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 w-full">
         <div class="flex flex-col md:flex-row md:items-center gap-2 w-full lg:flex-1">
-          <div class="relative flex-1 lg:max-w-md" style="min-width: 190px;">
-            <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注..." class="w-full pl-8 pr-8 py-1.5 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
-            <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-gray-400">
-              <i class="fas fa-search text-xs"></i>
-            </span>
-            <button id="clearSearch" type="button" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600" style="display:none;" onclick="document.getElementById('searchKeyword').value='';this.style.display='none';renderSubscriptionTable();">
-              <i class="fas fa-times"></i>
+          <div class="flex items-center gap-2 flex-1 lg:max-w-md">
+            <div class="relative flex-1" style="min-width: 0;">
+              <input type="text" id="searchKeyword" placeholder="搜索名称、类型或备注... ( / )" class="w-full pl-8 pr-8 py-1.5 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
+              <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-gray-400">
+                <i class="fas fa-search text-xs"></i>
+              </span>
+              <button id="clearSearch" type="button" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600" style="display:none;" onclick="document.getElementById('searchKeyword').value='';this.style.display='none';renderSubscriptionTable();">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <button id="mobileFilterToggleBtn" type="button" class="md:hidden mobile-filter-toggle" aria-expanded="false" aria-controls="adminToolbarFilters">
+              <i class="fas fa-sliders-h text-xs"></i>
+              <span>筛选</span>
+              <span id="mobileFilterBadge" class="mobile-filter-badge" style="display:none;">0</span>
             </button>
           </div>
-          <div class="admin-toolbar-filters">
+          <div id="adminToolbarFilters" class="admin-toolbar-filters">
             <div class="md:w-28">
               <select id="modeFilter" aria-label="按模式筛选" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-md focus:outline-none bg-white text-sm">
                 <option value="">全部模式</option>
@@ -1827,12 +1905,17 @@
           </div>
         </div>
         <div class="flex items-center justify-between md:justify-end gap-2 px-0.5 md:px-0">
-          <select id="sortOrder" aria-label="排序方式" class="px-2.5 py-1.5 border border-gray-200 rounded-md bg-white text-xs md:text-sm text-gray-700 focus:outline-none">
-            <option value="expiry_asc">到期最近</option>
-            <option value="monthly_desc">月均从高到低</option>
-            <option value="amount_desc">单次金额从高到低</option>
-            <option value="name_asc">名称 A-Z</option>
-          </select>
+          <div class="flex items-center gap-2">
+            <select id="sortOrder" aria-label="排序方式" class="px-2.5 py-1.5 border border-gray-200 rounded-md bg-white text-xs md:text-sm text-gray-700 focus:outline-none">
+              <option value="expiry_asc">到期最近</option>
+              <option value="monthly_desc">月均从高到低</option>
+              <option value="amount_desc">单次金额从高到低</option>
+              <option value="name_asc">名称 A-Z</option>
+            </select>
+            <button id="resetFiltersBtn" type="button" class="reset-filters-btn" style="display:none;" title="清空全部筛选与搜索">
+              <i class="fas fa-undo-alt text-xs"></i><span>重置</span>
+            </button>
+          </div>
           <label class="lunar-toggle mb-0">
             <input type="checkbox" id="listShowLunar" class="form-checkbox h-4 w-4 text-indigo-600 flex-shrink-0">
             <span class="text-gray-700 text-xs md:text-sm">显示农历</span>
@@ -2760,13 +2843,61 @@ const lunarBiz = {
         .filter(token => token.length > 0);
     }
 
+    let pendingUrlFilters = (function parseInitialUrlFilters() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        return {
+          q: (params.get('q') || '').trim(),
+          type: (params.get('type') || '').trim(),
+          category: (params.get('category') || '').trim(),
+          status: (params.get('status') || '').trim(),
+          mode: (params.get('mode') || '').trim()
+        };
+      } catch {
+        return { q: '', type: '', category: '', status: '', mode: '' };
+      }
+    })();
+
+    (function applyDirectUrlFilters() {
+      const searchInput = document.getElementById('searchKeyword');
+      const clearSearch = document.getElementById('clearSearch');
+      const statusSelect = document.getElementById('statusFilter');
+      const modeSelect = document.getElementById('modeFilter');
+      if (pendingUrlFilters.q && searchInput) {
+        searchInput.value = pendingUrlFilters.q;
+        if (clearSearch) clearSearch.style.display = 'flex';
+      }
+      if (pendingUrlFilters.status && statusSelect) {
+        const allowed = ['active', 'soon', 'expired', 'disabled'];
+        if (allowed.includes(pendingUrlFilters.status)) {
+          statusSelect.value = pendingUrlFilters.status;
+        }
+      }
+      if (pendingUrlFilters.mode && modeSelect) {
+        const allowedModes = ['cycle', 'reset'];
+        if (allowedModes.includes(pendingUrlFilters.mode)) {
+          modeSelect.value = pendingUrlFilters.mode;
+        }
+      }
+      // 若从仪表盘下钻带了下拉筛选条件，手机端自动展开筛选区方便确认
+      if (pendingUrlFilters.type || pendingUrlFilters.category || pendingUrlFilters.status || pendingUrlFilters.mode) {
+        const filtersBox = document.getElementById('adminToolbarFilters');
+        const toggleBtn = document.getElementById('mobileFilterToggleBtn');
+        if (filtersBox) filtersBox.classList.add('is-open');
+        if (toggleBtn) {
+          toggleBtn.classList.add('is-active');
+          toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+      }
+    })();
+
     function populateCategoryFilter(subscriptions) {
       const select = document.getElementById('categoryFilter');
       if (!select) {
         return;
       }
 
-      const previousValue = select.value;
+      const previousValue = pendingUrlFilters.category || select.value;
       const categories = new Set();
 
       (subscriptions || []).forEach(subscription => {
@@ -2788,8 +2919,12 @@ const lunarBiz = {
         select.appendChild(option);
       });
 
-      if (previousValue && sorted.map(item => item.toLowerCase()).includes(previousValue.toLowerCase())) {
-        select.value = previousValue;
+      const matched = previousValue
+        ? sorted.find(item => item.toLowerCase() === previousValue.toLowerCase())
+        : '';
+      if (matched) {
+        select.value = matched;
+        if (pendingUrlFilters.category) pendingUrlFilters.category = '';
       } else {
         select.value = '';
       }
@@ -2799,7 +2934,7 @@ const lunarBiz = {
     function populateTypeFilter(subscriptions) {
       const select = document.getElementById('typeFilter');
       if (!select) return;
-      const previousValue = select.value;
+      const previousValue = pendingUrlFilters.type || select.value;
       const types = new Set();
       (subscriptions || []).forEach(sub => {
         const t = typeof sub.customType === 'string' ? sub.customType.trim() : '';
@@ -2820,8 +2955,12 @@ const lunarBiz = {
         select.appendChild(option);
       });
 
-      if (previousValue && sorted.map(item => item.toLowerCase()).includes(previousValue.toLowerCase())) {
-        select.value = previousValue;
+      const matched = previousValue
+        ? sorted.find(item => item.toLowerCase() === previousValue.toLowerCase())
+        : '';
+      if (matched) {
+        select.value = matched;
+        if (pendingUrlFilters.type) pendingUrlFilters.type = '';
       } else {
         select.value = '';
       }
@@ -3023,6 +3162,23 @@ const lunarBiz = {
       const selectedMode = modeSelect ? modeSelect.value : '';
       const statusSelect = document.getElementById('statusFilter');
       const selectedStatus = statusSelect ? statusSelect.value : '';
+
+      // 同步手机端筛选计数徽章与一键重置按钮状态
+      const activeSelectCount = [selectedMode, selectedStatus, selectedType, selectedCategory].filter(Boolean).length;
+      const hasAnyFilter = Boolean(keyword || activeSelectCount > 0);
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      if (resetFiltersBtn) resetFiltersBtn.style.display = hasAnyFilter ? 'inline-flex' : 'none';
+      const mobileFilterBadge = document.getElementById('mobileFilterBadge');
+      const mobileFilterToggleBtn = document.getElementById('mobileFilterToggleBtn');
+      if (mobileFilterBadge) {
+        mobileFilterBadge.textContent = String(activeSelectCount);
+        mobileFilterBadge.style.display = activeSelectCount > 0 ? 'inline-flex' : 'none';
+      }
+      if (mobileFilterToggleBtn) {
+        const filtersBox = document.getElementById('adminToolbarFilters');
+        const isOpen = filtersBox ? filtersBox.classList.contains('is-open') : false;
+        mobileFilterToggleBtn.classList.toggle('is-active', isOpen || activeSelectCount > 0);
+      }
 
       let filtered = Array.isArray(subscriptionsCache) ? [...subscriptionsCache] : [];
 
@@ -5581,6 +5737,70 @@ const lunarBiz = {
     }
     
     document.getElementById('closeModal').addEventListener('click', closeSubscriptionModal);
+
+    // 手机端筛选折叠、一键重置筛选、桌面端 '/' 快捷搜索
+    (function setupFilterToolbarEnhancements() {
+      const toggleBtn = document.getElementById('mobileFilterToggleBtn');
+      const filtersBox = document.getElementById('adminToolbarFilters');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      const searchInput = document.getElementById('searchKeyword');
+
+      if (toggleBtn && filtersBox) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = filtersBox.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          const badge = document.getElementById('mobileFilterBadge');
+          const hasCount = badge && Number(badge.textContent) > 0;
+          toggleBtn.classList.toggle('is-active', isOpen || hasCount);
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          pendingUrlFilters = { q: '', type: '', category: '', status: '', mode: '' };
+          if (searchInput) searchInput.value = '';
+          const clearBtn = document.getElementById('clearSearch');
+          if (clearBtn) clearBtn.style.display = 'none';
+          ['modeFilter', 'statusFilter', 'typeFilter', 'categoryFilter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+          if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+          renderSubscriptionTable();
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (searchInput.value) {
+              searchInput.value = '';
+              const clearBtn = document.getElementById('clearSearch');
+              if (clearBtn) clearBtn.style.display = 'none';
+              renderSubscriptionTable();
+            } else {
+              searchInput.blur();
+            }
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        const subModal = document.getElementById('subscriptionModal');
+        const catModal = document.getElementById('categoryManagerModal');
+        if ((subModal && !subModal.classList.contains('hidden')) || (catModal && !catModal.classList.contains('hidden'))) return;
+        if (searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+    })();
 
     // ESC 键仅关闭最顶层模态框，并正确维持背景滚动锁
     document.addEventListener('keydown', (e) => {

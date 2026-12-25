@@ -133,6 +133,64 @@
     html.dark .text-indigo-700 {
       color: #c4b5fd !important;
     }
+    /* 系统配置吸顶分组跳转条 */
+    .cfg-jump-nav {
+      position: sticky;
+      top: 56px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding: 0.4rem 0.5rem;
+      margin-bottom: 0.9rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--stripe-hairline);
+      box-shadow: var(--stripe-shadow-1);
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .cfg-jump-nav::-webkit-scrollbar { display: none; }
+    .cfg-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--stripe-ink-2);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .cfg-jump-pill:hover {
+      background: var(--stripe-primary-subdued);
+      color: var(--stripe-primary);
+    }
+    .cfg-jump-pill.active {
+      background: var(--stripe-primary);
+      color: #ffffff;
+    }
+    .cfg-anchor-target {
+      scroll-margin-top: 112px;
+    }
+    html.dark .cfg-jump-nav {
+      background: rgba(15, 27, 45, 0.88);
+      border-color: var(--dark-border);
+    }
+    html.dark .cfg-jump-pill { color: var(--dark-text-secondary); }
+    html.dark .cfg-jump-pill:hover {
+      background: rgba(108, 92, 255, 0.18);
+      color: #c4b5fd;
+    }
+    html.dark .cfg-jump-pill.active {
+      background: var(--stripe-primary);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body class="bg-gray-100 min-h-screen has-bottom-nav">
@@ -198,11 +256,20 @@
   </nav>
   
   <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-3 md:py-4 pb-24">
-    <div class="mb-5 md:mb-6">
-      <div class="stripe-eyebrow">System Preferences</div>
-      <h2 class="text-2xl md:text-3xl stripe-page-title">系统配置</h2>
-      <p class="hidden md:block text-xs text-gray-500 mt-1">统一管理账户安全、深浅主题、通知时段、推送通道与日历订阅</p>
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-xl md:text-2xl stripe-page-title">系统配置</h2>
+        <span class="hidden sm:inline text-xs text-gray-500">账户、主题、推送渠道、月报日历与备份</span>
+      </div>
     </div>
+
+    <nav id="configSectionNav" class="cfg-jump-nav" aria-label="配置分组导航">
+      <a href="#secBasic" class="cfg-jump-pill active" data-target="secBasic"><i class="fas fa-user-cog text-xs"></i>基本设置</a>
+      <a href="#secNotify" class="cfg-jump-pill" data-target="secNotify"><i class="fas fa-bell text-xs"></i>通知渠道</a>
+      <a href="#automationExtrasSection" class="cfg-jump-pill" data-target="automationExtrasSection"><i class="fas fa-calendar-alt text-xs"></i>月报与日历</a>
+      <a href="#backupSection" class="cfg-jump-pill" data-target="backupSection"><i class="fas fa-file-export text-xs"></i>备份恢复</a>
+    </nav>
+
     <div id="configMainCard" class="bg-white rounded-xl p-4 md:p-6">
       <div id="defaultPasswordBanner" class="hidden mb-4 p-3 rounded-md border border-yellow-300 bg-yellow-50 text-yellow-900 text-sm">
         <i class="fas fa-exclamation-triangle mr-1"></i>
@@ -210,7 +277,7 @@
       </div>
       
       <form id="configForm" class="space-y-8">
-        <div class="border-b border-gray-200 pb-6">
+        <div id="secBasic" class="border-b border-gray-200 pb-6 cfg-anchor-target">
           <h3 class="text-lg font-medium text-gray-900 mb-4">管理员账户</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -281,7 +348,7 @@
         </div>
 
         
-        <div class="border-b border-gray-200 pb-6">
+        <div id="secNotify" class="border-b border-gray-200 pb-6 cfg-anchor-target">
           <h3 class="text-lg font-medium text-gray-900 mb-4">通知设置</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
@@ -786,7 +853,7 @@
         </div>
 
         <!-- 账单月报与私有日历订阅 -->
-        <div class="config-section active" id="automationExtrasSection">
+        <div class="config-section active cfg-anchor-target" id="automationExtrasSection">
           <h3 class="text-base md:text-lg font-semibold text-gray-800 mb-4">
             <i class="fas fa-calendar-alt text-indigo-500 mr-2"></i>账单月报与日历订阅
           </h3>
@@ -834,7 +901,7 @@
       </form>
 
       <!-- 备份与恢复（不在 configForm 内，避免触发表单提交） -->
-      <div class="config-section active mt-8" id="backupSection">
+      <div class="config-section active mt-8 cfg-anchor-target" id="backupSection">
         <h3 class="text-lg font-semibold text-gray-800 mb-2">
           <i class="fas fa-file-export text-indigo-500 mr-2"></i>数据备份与恢复
         </h3>
@@ -1798,6 +1865,44 @@
 
       syncMobileMenuState();
     }
+
+    // 分组快捷跳转胶囊：平滑滚动 + 滚动位置高亮
+    (function setupConfigJumpNav() {
+      const nav = document.getElementById('configSectionNav');
+      if (!nav) return;
+      const pills = Array.from(nav.querySelectorAll('.cfg-jump-pill'));
+      const setActive = (id) => {
+        pills.forEach(p => p.classList.toggle('active', p.dataset.target === id));
+      };
+      pills.forEach(pill => {
+        pill.addEventListener('click', (e) => {
+          const targetId = pill.dataset.target;
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (!target) return;
+          e.preventDefault();
+          setActive(targetId);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const sectionIds = pills.map(p => p.dataset.target).filter(Boolean);
+      let rafPending = false;
+      window.addEventListener('scroll', () => {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(() => {
+          rafPending = false;
+          let currentId = sectionIds[0];
+          for (const id of sectionIds) {
+            const el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top <= 140) {
+              currentId = id;
+            }
+          }
+          if (currentId) setActive(currentId);
+        });
+      }, { passive: true });
+    })();
 
     // ───────────────────────────────────────────────────────
     // 通知小时实时预览（与调度器同一套规则）

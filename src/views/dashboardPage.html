@@ -170,6 +170,48 @@
     }
     .upcoming-summary strong { color: var(--stripe-ink); font-size: 13.5px; font-weight: 600; }
 
+    /* 仪表盘可点击下钻项 */
+    .ranking-item-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 0.4rem 0.5rem;
+      margin: 0 -0.5rem 0.35rem;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+    }
+    .ranking-item-link:last-child { margin-bottom: 0; }
+    .ranking-item-link:hover { background: var(--stripe-primary-subdued); }
+    .ranking-item-link:hover .ranking-item-name { color: var(--stripe-primary); }
+    .ranking-drill-arrow {
+      font-size: 10px;
+      color: var(--stripe-ink-mute);
+      margin-left: 4px;
+      opacity: 0.65;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .ranking-item-link:hover .ranking-drill-arrow {
+      color: var(--stripe-primary);
+      opacity: 1;
+      transform: translateX(2px);
+    }
+    .list-item-name-link {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .list-item-name-link:hover {
+      color: var(--stripe-primary);
+    }
+    .stat-trend-link {
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .stat-trend-link:hover { opacity: 0.85; }
+    html.dark .ranking-item-link:hover { background: rgba(108, 92, 255, 0.16); }
+    html.dark .ranking-item-link:hover .ranking-item-name,
+    html.dark .list-item-name-link:hover { color: #c4b5fd; }
+
     .loading-skeleton {
       background: linear-gradient(90deg, #eef2f7 25%, #e3e8ee 50%, #eef2f7 75%);
       background-size: 200% 100%;
@@ -260,25 +302,24 @@
   </nav>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 md:py-4">
-    <div class="flex items-end justify-between mb-5 md:mb-6 gap-3">
-      <div>
-        <div class="stripe-eyebrow">Financial Overview</div>
-        <h2 class="text-2xl md:text-3xl stripe-page-title">仪表盘</h2>
-        <p class="hidden md:block text-xs text-gray-500 mt-1">订阅费用和活动概览（所有外币均已按汇率折合为 CNY）</p>
+    <div class="flex items-center justify-between mb-3 md:mb-4 gap-3">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-xl md:text-2xl stripe-page-title">仪表盘</h2>
+        <span class="hidden sm:inline text-xs text-gray-500">所有外币已按实时汇率折合 CNY，点击分类或条目可直达筛选</span>
       </div>
-      <button id="refreshBtn" onclick="manualRefresh()" class="btn-secondary text-xs md:text-sm px-3.5 py-2 font-medium flex-shrink-0">
+      <button id="refreshBtn" onclick="manualRefresh()" class="btn-secondary text-xs md:text-sm px-3 py-1.5 md:px-3.5 md:py-2 font-medium flex-shrink-0">
         <i class="fas fa-sync-alt mr-1.5"></i>刷新数据
       </button>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6" id="statsGrid">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-5" id="statsGrid">
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
       <div class="loading-skeleton"></div>
     </div>
 
-    <div class="stripe-panel mb-5 md:mb-6">
+    <div class="stripe-panel mb-4 md:mb-5">
       <div class="px-4 md:px-6 py-3.5 md:py-4 stripe-panel-header flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
           <i class="fas fa-clock text-indigo-600 text-sm"></i>
@@ -513,10 +554,11 @@
         const linkBadge = hasUrl
           ? `<a href="${escapeHtml(s.manageUrl.trim())}" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-600 hover:underline"><i class="fas fa-external-link-alt mr-0.5"></i>管理</a>`
           : '';
+        const drillUrl = '/admin?q=' + encodeURIComponent(String(s.name || ''));
         return `
           <div class="list-item">
             <div class="list-item-content">
-              <div class="list-item-name">${escapeHtml(s.name)}</div>
+              <div class="list-item-name"><a href="${drillUrl}" class="list-item-name-link" title="在订阅列表中查看">${escapeHtml(s.name)}</a></div>
               <div class="list-item-meta">
                 <span><i class="fas fa-clock"></i> ${escapeHtml(formatDateOnly(s.renewalDate, latestDisplayTz))}</span>
                 <span style="color:#f59e0b;font-weight:600">${escapeHtml(daysText)}</span>
@@ -711,7 +753,7 @@
           <div class="stat-card-header"><span>活跃订阅</span><span style="width:7px;height:7px;border-radius:9999px;background:var(--stripe-emerald);display:inline-block;"></span></div>
           <div class="stat-card-value">${Number(data.activeSubscriptions.active) || 0}</div>
           <div class="stat-card-subtitle">总订阅数: ${Number(data.activeSubscriptions.total) || 0}</div>
-          ${data.activeSubscriptions.expiringSoon>0?`<div class="stat-card-trend down"><i class="fas fa-exclamation-circle"></i>${Number(data.activeSubscriptions.expiringSoon) || 0} 即将到期</div>`:''}
+          ${data.activeSubscriptions.expiringSoon>0?`<a href="/admin?status=soon" class="stat-card-trend down stat-trend-link" title="筛选即将到期订阅"><i class="fas fa-exclamation-circle"></i>${Number(data.activeSubscriptions.expiringSoon) || 0} 即将到期</a>`:''}
         </div>
       `;
 
@@ -720,7 +762,7 @@
       data.recentPayments.map(s => `
         <div class="list-item">
           <div class="list-item-content">
-            <div class="list-item-name">${escapeHtml(s.name)}</div>
+            <div class="list-item-name"><a href="/admin?q=${encodeURIComponent(String(s.name || ''))}" class="list-item-name-link" title="在订阅列表中查看">${escapeHtml(s.name)}</a></div>
             <div class="list-item-meta">
               <span><i class="fas fa-calendar"></i> ${escapeHtml(formatDateOnly(s.paymentDate, displayTz))}</span>
               ${s.customType ? `<span class="list-item-badge">${escapeHtml(s.customType)}</span>` : ''}
@@ -742,10 +784,13 @@
       et.innerHTML = data.expenseByType.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">暂无支出数据</div></div>' :
       data.expenseByType.map((item, i) => {
         const pct = Math.max(0, Math.min(100, Number(item.percentage) || 0));
+        const typeHref = item.type && item.type !== '未分类' && item.type !== '其他'
+          ? ('/admin?type=' + encodeURIComponent(String(item.type)))
+          : '/admin';
         return `
-        <div class="ranking-item">
+        <a href="${typeHref}" class="ranking-item ranking-item-link" title="在订阅列表中筛选「${escapeHtml(item.type)}」">
           <div class="ranking-item-header">
-            <div class="ranking-item-name">${escapeHtml(item.type)}</div>
+            <div class="ranking-item-name">${escapeHtml(item.type)}<i class="fas fa-chevron-right ranking-drill-arrow"></i></div>
             <div class="ranking-item-value">
               <span class="ranking-item-amount">¥${(Number(item.amount) || 0).toFixed(2)}</span>
               <span class="ranking-item-percentage">${pct}%</span>
@@ -754,7 +799,7 @@
           <div class="ranking-progress">
             <div class="ranking-progress-bar color-${(i%5)+1}" style="width:${pct}%"></div>
           </div>
-        </div>
+        </a>
       `;
       }).join('');
 
@@ -762,10 +807,13 @@
       ec.innerHTML = data.expenseByCategory.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">📂</div><div class="empty-state-text">暂无支出数据</div></div>' :
       data.expenseByCategory.map((item, i) => {
         const pct = Math.max(0, Math.min(100, Number(item.percentage) || 0));
+        const catHref = item.category && item.category !== '未分类'
+          ? ('/admin?category=' + encodeURIComponent(String(item.category)))
+          : '/admin';
         return `
-        <div class="ranking-item">
+        <a href="${catHref}" class="ranking-item ranking-item-link" title="在订阅列表中筛选「${escapeHtml(item.category)}」">
           <div class="ranking-item-header">
-            <div class="ranking-item-name">${escapeHtml(item.category)}</div>
+            <div class="ranking-item-name">${escapeHtml(item.category)}<i class="fas fa-chevron-right ranking-drill-arrow"></i></div>
             <div class="ranking-item-value">
               <span class="ranking-item-amount">¥${(Number(item.amount) || 0).toFixed(2)}</span>
               <span class="ranking-item-percentage">${pct}%</span>
@@ -774,7 +822,7 @@
           <div class="ranking-progress">
             <div class="ranking-progress-bar color-${(i%5)+1}" style="width:${pct}%"></div>
           </div>
-        </div>
+        </a>
       `;
       }).join('');
     }

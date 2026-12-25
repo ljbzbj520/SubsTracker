@@ -180,21 +180,18 @@
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 md:py-4">
     <!-- 页面头部 -->
-    <div class="flex items-end justify-between gap-3 mb-5 md:mb-6">
-      <div>
-        <div class="stripe-eyebrow">Notification Audit</div>
-        <h2 class="text-2xl md:text-3xl stripe-page-title">通知历史</h2>
-        <p class="hidden md:block text-xs text-gray-500 mt-1">
-          每条通知（成功/失败）均有记录，保留 30 天，方便自助排查渠道投递状态
-        </p>
+    <div class="flex items-center justify-between gap-3 mb-3 md:mb-4">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-xl md:text-2xl stripe-page-title">通知历史</h2>
+        <span class="hidden sm:inline text-xs text-gray-500">保留近 30 天渠道投递日志</span>
       </div>
-      <button id="reloadBtn" class="btn-primary text-white px-4 py-2 text-xs md:text-sm font-medium flex-shrink-0">
+      <button id="reloadBtn" class="btn-primary text-white px-3.5 py-1.5 md:px-4 md:py-2 text-xs md:text-sm font-medium flex-shrink-0">
         <i class="fas fa-sync mr-1.5"></i>刷新
       </button>
     </div>
 
     <!-- 概览卡片 -->
-    <div id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-5 md:mb-6">
+    <div id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3.5 md:mb-4">
       <div class="stat-card">
         <div class="text-xs text-gray-500 font-medium">总记录</div>
         <div id="metricTotal" class="text-2xl md:text-3xl log-metric-val text-gray-800 mt-1.5">-</div>
