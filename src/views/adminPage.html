@@ -1555,19 +1555,19 @@
     /* 动态弹窗（续订 / 支付历史 / 编辑支付）统一 Stripe 蒙层与卡片质感 */
     #paymentHistoryModal,
     #editPaymentModal,
-    #manualRenewModal {
+    #renewFormModal {
       background-color: rgba(13, 37, 61, 0.44) !important;
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
     }
     html.dark #paymentHistoryModal,
     html.dark #editPaymentModal,
-    html.dark #manualRenewModal {
+    html.dark #renewFormModal {
       background-color: rgba(4, 9, 18, 0.72) !important;
     }
     #paymentHistoryModal > div,
     #editPaymentModal > div,
-    #manualRenewModal > div {
+    #renewFormModal > div {
       border-radius: 16px !important;
       border: 1px solid var(--stripe-hairline) !important;
       box-shadow: var(--stripe-shadow-2) !important;
@@ -3282,7 +3282,7 @@ const lunarBiz = {
               '</div>';
           }
         } else {
-          const resetAction = "document.getElementById('searchKeyword').value='';document.getElementById('clearSearch').style.display='none';document.getElementById('categoryFilter').value='';document.getElementById('typeFilter').value='';document.getElementById('modeFilter').value='';document.getElementById('statusFilter').value='';renderSubscriptionTable();";
+          const resetAction = "window.resetAllSubscriptionFilters && window.resetAllSubscriptionFilters()";
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-500"><div>没有符合条件的订阅</div><button type="button" onclick="' + resetAction + '" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800"><i class="fas fa-undo mr-1"></i>清除筛选条件</button></td></tr>';
           if (mobileList) {
             mobileList.innerHTML =
@@ -3952,8 +3952,10 @@ const lunarBiz = {
 
     function syncBodyScrollLock() {
         const subModal = document.getElementById('subscriptionModal');
+        const catModal = document.getElementById('categoryManagerModal');
         const hasOpenModal =
             (subModal && !subModal.classList.contains('hidden')) ||
+            (catModal && !catModal.classList.contains('hidden')) ||
             !!document.getElementById('paymentHistoryModal') ||
             !!document.getElementById('renewFormModal') ||
             !!document.getElementById('editPaymentModal');
@@ -5762,21 +5764,23 @@ const lunarBiz = {
         });
       }
 
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          pendingUrlFilters = { q: '', type: '', category: '', status: '', mode: '' };
-          if (searchInput) searchInput.value = '';
-          const clearBtn = document.getElementById('clearSearch');
-          if (clearBtn) clearBtn.style.display = 'none';
-          ['modeFilter', 'statusFilter', 'typeFilter', 'categoryFilter'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-          });
-          if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
-            window.history.replaceState(null, '', window.location.pathname);
-          }
-          renderSubscriptionTable();
+      window.resetAllSubscriptionFilters = function() {
+        pendingUrlFilters = { q: '', type: '', category: '', status: '', mode: '' };
+        if (searchInput) searchInput.value = '';
+        const clearBtn = document.getElementById('clearSearch');
+        if (clearBtn) clearBtn.style.display = 'none';
+        ['modeFilter', 'statusFilter', 'typeFilter', 'categoryFilter'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
         });
+        if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+        renderSubscriptionTable();
+      };
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', window.resetAllSubscriptionFilters);
       }
 
       if (searchInput) {
@@ -5896,6 +5900,10 @@ const lunarBiz = {
         
         if (response.ok && result.success) {
           showToast((id ? '更新' : '添加') + '订阅成功', 'success');
+          // 清理仪表盘缓存与分类/类型内存缓存，确保新填入的项立即可见
+          try { sessionStorage.removeItem('substracker_dashboard_cache_v1'); } catch {}
+          window.__savedTypeOptions = null;
+          window.__savedCategoryOptions = null;
           closeSubscriptionModal();
           loadSubscriptions(false);
         } else {
@@ -6648,13 +6656,13 @@ const lunarBiz = {
         editingName = null;
         syncTabChrome();
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
         refreshAll();
       }
 
       function closeModal() {
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
+        if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
         editingName = null;
       }
 
