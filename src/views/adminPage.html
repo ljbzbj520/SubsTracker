@@ -143,8 +143,8 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
       border-radius: 12px;
       width: 100%;
-      max-width: 380px;
-      min-width: 300px; 
+      max-width: 360px;
+      min-width: min(300px, 100%);
     }
     
     .custom-date-picker .calendar-day {
@@ -2136,7 +2136,7 @@
                   <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                     <i class="far fa-calendar text-gray-400"></i>
                   </div>
-                  <div id="expiryDatePicker" class="custom-date-picker hidden absolute top-full left-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
+                  <div id="expiryDatePicker" class="custom-date-picker hidden absolute top-full left-0 md:left-auto md:right-0 z-50 bg-white border border-gray-300 rounded-md shadow-lg p-4 w-full">
                     <div class="flex justify-between items-center mb-4">
                       <button type="button" id="expiryDatePrevMonth" class="text-gray-600 hover:text-gray-800"><i class="fas fa-chevron-left"></i></button>
                       <div class="flex items-center space-x-2"><span id="expiryDateMonth" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">1月</span><span class="text-gray-400">|</span><span id="expiryDateYear" class="font-medium text-gray-900 cursor-pointer hover:text-indigo-600">2024</span></div>
@@ -4633,8 +4633,8 @@ const lunarBiz = {
     }
 
     function closeSubscriptionModal() {
-      if (window.startDatePicker && typeof window.startDatePicker.hide === 'function') window.startDatePicker.hide();
-      if (window.expiryDatePicker && typeof window.expiryDatePicker.hide === 'function') window.expiryDatePicker.hide();
+      if (window.__startDatePickerInst && typeof window.__startDatePickerInst.hide === 'function') window.__startDatePickerInst.hide();
+      if (window.__expiryDatePickerInst && typeof window.__expiryDatePickerInst.hide === 'function') window.__expiryDatePickerInst.hide();
       closeAllCustomDropdowns();
       document.getElementById('subscriptionModal').classList.add('hidden');
       syncBodyScrollLock();
@@ -4667,8 +4667,8 @@ const lunarBiz = {
       }
 
       loadLunarPreference();
-      calculateExpiryDate();
       setupModalEventListeners();
+      calculateExpiryDate();
     });
 
     /**
@@ -4924,11 +4924,18 @@ const lunarBiz = {
       // 强制显示日期选择器
       forceShow() {
         if (this.picker) {
+          document.querySelectorAll('.custom-date-picker').forEach(el => {
+            if (el !== this.picker) el.classList.add('hidden');
+          });
+          if (typeof closeAllCustomDropdowns === 'function') closeAllCustomDropdowns();
           this.syncFromInputValue({ silent: true });
           this.picker.classList.remove('hidden');
           this.currentView = 'calendar';
           this.hideAllViews();
           this.render();
+          if (typeof this.picker.scrollIntoView === 'function') {
+            this.picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         }
       }
       
@@ -5657,25 +5664,25 @@ const lunarBiz = {
           element.addEventListener('change', calculateExpiryDate);
         }
       });
-      // 初始化或同步日期选择器（同步复用，避免 setTimeout 竞态泄漏）
+      // 初始化或同步日期选择器（使用独立属性名，避免与同 ID DOM 元素挂到 window 产生命名冲突）
       try {
-        if (!window.startDatePicker) {
-          window.startDatePicker = new CustomDatePicker(
+        if (!window.__startDatePickerInst || typeof window.__startDatePickerInst.hide !== 'function') {
+          window.__startDatePickerInst = new CustomDatePicker(
             'startDate', 'startDatePicker', 'startDateCalendar', 
             'startDateMonth', 'startDateYear', 'startDatePrevMonth', 'startDateNextMonth'
           );
         } else {
-          window.startDatePicker.hide();
-          window.startDatePicker.syncFromInputValue({ silent: true });
+          window.__startDatePickerInst.hide();
+          window.__startDatePickerInst.syncFromInputValue({ silent: true });
         }
-        if (!window.expiryDatePicker) {
-          window.expiryDatePicker = new CustomDatePicker(
+        if (!window.__expiryDatePickerInst || typeof window.__expiryDatePickerInst.hide !== 'function') {
+          window.__expiryDatePickerInst = new CustomDatePicker(
             'expiryDate', 'expiryDatePicker', 'expiryDateCalendar', 
             'expiryDateMonth', 'expiryDateYear', 'expiryDatePrevMonth', 'expiryDateNextMonth'
           );
         } else {
-          window.expiryDatePicker.hide();
-          window.expiryDatePicker.syncFromInputValue({ silent: true });
+          window.__expiryDatePickerInst.hide();
+          window.__expiryDatePickerInst.syncFromInputValue({ silent: true });
         }
       } catch (error) {
         console.error('初始化日期选择器失败:', error);
@@ -5728,8 +5735,8 @@ const lunarBiz = {
         debugLog('solar expiry calculated:', { startDateStr, nextStr, endOfMonth });
       }
 
-      if (window.expiryDatePicker) {
-        window.expiryDatePicker.syncFromInputValue({ silent: true });
+      if (window.__expiryDatePickerInst && typeof window.__expiryDatePickerInst.syncFromInputValue === 'function') {
+        window.__expiryDatePickerInst.syncFromInputValue({ silent: true });
       }
 
       updateLunarDisplay('startDate', 'startDateLunar');

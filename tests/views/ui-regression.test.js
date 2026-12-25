@@ -59,6 +59,13 @@ describe('全部视图内联脚本语法校验', () => {
       expect(html).not.toContain('${themeResources}');
       expect(html).toContain('html.dark body.bg-gray-100');
     });
+
+    it(`${name} 不存在 window.<id> 与页面 DOM id 同名的全局变量冲突`, () => {
+      const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+      const winProps = new Set([...html.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]));
+      const clashes = [...winProps].filter((p) => ids.has(p));
+      expect(clashes).toEqual([]);
+    });
   });
 });
 
